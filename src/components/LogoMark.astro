@@ -1,0 +1,16 @@
+---
+// The three-leaf mark, drawn in the text colour (currentColor). Each copy on
+// a page needs its own id, because the mark uses SVG masks.
+import svg from '../../design/logo/mark-mono.svg?raw';
+
+interface Props {
+  id: string;
+  class?: string;
+}
+const { id, class: className = '' } = Astro.props;
+const html = svg
+  .replaceAll('ddd-mono', id)
+  .replace('<svg ', `<svg class="${className}" aria-hidden="true" `);
+---
+
+<Fragment set:html={html} />
