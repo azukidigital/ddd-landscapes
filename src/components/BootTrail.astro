@@ -1,0 +1,113 @@
+---
+// Muddy boot prints walking out of the soil above and across the services
+// section, ending on the third card. Sits over the content; the prints fade
+// as the mud wears off.
+
+// A work-boot print facing right, centred on 0,0, about 80 long: a
+// forefoot and a separate heel. The tread is cut out with a mask, so the
+// background shows through it: lugs round the edges, a herringbone spine
+// down the middle.
+const SOLE =
+  'M-8-13C6-19 32-19 41-7C45-2 45 2 41 7C32 19 6 19-8 13C-12 7-12-7-8-13Z';
+const HEEL = 'M-18-13V13H-30A13 13 0 0 1-30-13Z';
+const lugs = [-2, 6, 14, 22, 30]
+  .map((x) => `M${x}-8L${x - 1}-20M${x} 8L${x - 1} 20`)
+  .join('');
+const spine =
+  'M-4 0H38' +
+  [2, 10, 18, 26, 34]
+    .map((x) => `M${x} 0L${x - 6}-6M${x} 0L${x - 6} 6`)
+    .join('');
+const heelLugs =
+  'M-24-7V-15M-24 7V15M-31-6L-42-10M-31 6L-42 10' +
+  'M-22 0H-34M-25 0L-29-4M-25 0L-29 4M-30 0L-33-3M-30 0L-33 3';
+const TREAD = [
+  // the line between the edge lugs and the spine, forefoot and heel
+  'M-6-8C8-12 30-12 37-5C39-2 39 2 37 5C30 12 8 12-6 8C-8 4-8-4-6-8Z',
+  'M-21-7V7H-30A7 7 0 0 1-30-7Z',
+  lugs,
+  spine,
+  heelLugs,
+].join('');
+
+// The trail, in the container's coordinates (1200 wide; y = 0 is the top
+// of the section). It comes out of the soil heading right, then curves
+// down past the heading and onto the top of the third card.
+const P = [
+  [370, 4],
+  [780, -10],
+  [940, 150],
+  [960, 420],
+];
+const at = (t: number, k: 0 | 1) =>
+  (1 - t) ** 3 * P[0][k] +
+  3 * (1 - t) ** 2 * t * P[1][k] +
+  3 * (1 - t) * t ** 2 * P[2][k] +
+  t ** 3 * P[3][k];
+const samples = Array.from({ length: 401 }, (_, i) => i / 400);
+const lengths = samples.reduce<number[]>((acc, t, i) => {
+  if (i === 0) return [0];
+  const p = samples[i - 1];
+  return [
+    ...acc,
+    acc[i - 1] + Math.hypot(at(t, 0) - at(p, 0), at(t, 1) - at(p, 1)),
+  ];
+}, []);
+const total = lengths[lengths.length - 1];
+const STEPS = 10;
+const steps = Array.from({ length: STEPS }, (_, i) => {
+  const target = (total * (i + 0.5)) / STEPS;
+  const j = lengths.findIndex((l) => l >= target);
+  const t = samples[j];
+  const dx = at(Math.min(t + 0.005, 1), 0) - at(Math.max(t - 0.005, 0), 0);
+  const dy = at(Math.min(t + 0.005, 1), 1) - at(Math.max(t - 0.005, 0), 1);
+  const a = Math.atan2(dy, dx);
+  const side = i % 2 ? 1 : -1;
+  return {
+    x: at(t, 0) - Math.sin(a) * 18 * side,
+    y: at(t, 1) + Math.cos(a) * 18 * side,
+    angle: (a * 180) / Math.PI + side * 6,
+    side,
+    opacity: 0.9 - (i / (STEPS - 1)) * 0.5,
+  };
+});
+---
+
+<svg class="boot-trail" viewBox="0 0 1200 500" aria-hidden="true">
+  <defs>
+    <mask
+      id="boot-tread"
+      maskUnits="userSpaceOnUse"
+      x="-50"
+      y="-25"
+      width="100"
+      height="50"
+    >
+      <path d={`${SOLE}${HEEL}`} fill="#fff"></path>
+      <path
+        d={TREAD}
+        fill="none"
+        stroke="#000"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      ></path>
+    </mask>
+    <rect
+      id="boot"
+      x="-50"
+      y="-25"
+      width="100"
+      height="50"
+      fill="var(--walnut)"
+      mask="url(#boot-tread)"
+    ></rect>
+  </defs>
+  {steps.map(({ x, y, angle, side, opacity }) => (
+    <use
+      href="#boot"
+      opacity={opacity}
+      transform={`translate(${x} ${y}) rotate(${angle}) scale(0.85 ${side * 0.85})`}
+    />
+  ))}
+</svg>

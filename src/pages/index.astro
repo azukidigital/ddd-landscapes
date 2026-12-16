@@ -6,11 +6,17 @@ import {
   Flower2,
   Fence,
   Hammer,
-  MapPin,
   Phone,
   Sprout,
 } from '@lucide/astro';
+import Bee from '../components/Bee.astro';
+import BootTrail from '../components/BootTrail.astro';
+import GrassEdge from '../components/GrassEdge.astro';
+import HedgeEdge from '../components/HedgeEdge.astro';
+import HeroScene from '../components/HeroScene.astro';
 import LogoMark from '../components/LogoMark.astro';
+import MudEdge from '../components/MudEdge.astro';
+import Worm from '../components/Worm.astro';
 import '../styles/global.css';
 
 const services = [
@@ -45,14 +51,14 @@ const site = Astro.site;
       name="description"
       content="Friendly, reliable gardening and landscaping in Cambourne and the surrounding villages. Contact Dave at DDD Landscapes for a free quote."
     />
-    <meta name="theme-color" content="#4c2e05" />
+    <meta name="theme-color" content="#ecf39e" />
     <title>DDD Landscapes | Gardening & landscaping in Cambourne</title>
     {site && <link rel="canonical" href={new URL(Astro.url.pathname, site)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -77,48 +83,37 @@ const site = Astro.site;
     </header>
     <main id="top">
       <section class="hero">
-        <div
-          class="hero-photo"
-          role="img"
-          aria-label="A leafy garden path"
-        ></div>
-        <div class="hero-shade"></div>
-        <div class="container hero-content">
-          <div class="eyebrow light">
-            <span></span> LOCAL GARDENING & LANDSCAPING
-          </div>
-          <h1>
-            Good gardens.
-            <br />
-            <em>Good people.</em>
-          </h1>
-          <p>
-            Friendly, reliable help for your garden, from the little jobs to the
-            big transformations.
-          </p>
-          <div class="hero-actions">
-            <a class="button button-lime" href="#contact">
-              Let’s talk about your garden <ArrowRight size={18} />
-            </a>
-            <a class="hero-link" href="#services">
-              Explore our services <ArrowDown size={16} />
-            </a>
-          </div>
-        </div>
-        <div class="hero-bottom">
-          <div class="container hero-bottom-inner">
-            <span>
-              <MapPin size={16} /> CAMBOURNE & SURROUNDING VILLAGES
-            </span>
-            <span>DOWN TO EARTH, FROM THE GROUND UP.</span>
+        <HeroScene />
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <h1>
+              Good gardens.
+              <br />
+              <em>Good people.</em>
+            </h1>
+            <p>
+              Friendly, reliable help for your garden, from the little jobs to
+              the big transformations.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-dark" href="#contact">
+                Let’s talk about your garden <ArrowRight size={18} />
+              </a>
+              <a class="text-link" href="#services">
+                Explore our services <ArrowDown size={16} />
+              </a>
+            </div>
           </div>
         </div>
       </section>
       <section class="intro section" id="about">
+        <Worm class="worm-intro-a" />
+        <Worm class="worm-intro-b" flip />
         <div class="container intro-grid">
           <div>
             <div class="eyebrow">
-              <span></span> HELLO, WE’RE DDD LANDSCAPES
+              <LogoMark id="label-mark-1" class="eyebrow-mark" /> Hello, we’re
+              DDD Landscapes
             </div>
             <h2>
               A little care goes
@@ -142,12 +137,16 @@ const site = Astro.site;
           </div>
         </div>
       </section>
+      <MudEdge />
       <section class="services section" id="services">
         <div class="container">
+          <BootTrail />
+          <Bee class="section-bee" />
           <div class="section-heading">
             <div>
               <div class="eyebrow">
-                <span></span> HOW WE CAN HELP
+                <LogoMark id="label-mark-2" class="eyebrow-mark" /> How we can
+                help
               </div>
               <h2>
                 For gardens of
@@ -155,14 +154,11 @@ const site = Astro.site;
                 <em>all shapes and sizes.</em>
               </h2>
             </div>
-            <p>
-              One-off jobs or a little ongoing help. Whatever your garden needs,
-              let’s have a chat.
-            </p>
           </div>
           <div class="service-grid">
-            {services.map(({ number, icon: Icon, title, text }) => (
+            {services.map(({ number, icon: Icon, title, text }, i) => (
               <article class="service-card">
+                {i === 2 && <Bee class="card-bee" />}
                 <div class="card-top">
                   <Icon size={34} stroke-width={1.4} />
                   <span>{number} / 03</span>
@@ -178,48 +174,58 @@ const site = Astro.site;
               </article>
             ))}
           </div>
+          <p class="services-motto">Down to earth, from the ground up.</p>
         </div>
       </section>
-      <section class="local">
-        <div
-          class="local-image"
-          role="img"
-          aria-label="A green garden filled with plants"
-        ></div>
-        <div class="local-content">
-          <div class="eyebrow light">
-            <span></span> ROOTED IN THE COMMUNITY
+      <GrassEdge />
+      <div class="local-band">
+        <Worm class="worm-local" />
+        <section class="local container">
+          <div class="local-frame">
+            <div
+              class="local-image"
+              role="img"
+              aria-label="A green garden filled with plants"
+            ></div>
           </div>
-          <h2>
-            Local work.
-            <br />
-            <em>Personal touch.</em>
-          </h2>
-          <p>
-            There’s nothing quite like a garden you love spending time in. We’re
-            here to help make yours a place that works for you.
-          </p>
-          <ul>
-            <li>
-              <Check size={17} /> Friendly, personal service
-            </li>
-            <li>
-              <Check size={17} /> Gardening and landscaping help
-            </li>
-            <li>
-              <Check size={17} /> Cambourne and nearby villages
-            </li>
-          </ul>
-          <a class="button button-outline" href="#contact">
-            Tell us what you have in mind <ArrowRight size={18} />
-          </a>
-        </div>
-      </section>
+          <div class="local-content">
+            <div class="eyebrow">
+              <LogoMark id="label-mark-3" class="eyebrow-mark" /> Rooted in the
+              community
+            </div>
+            <h2>
+              Local work.
+              <br />
+              <em>Personal touch.</em>
+            </h2>
+            <p>
+              There’s nothing quite like a garden you love spending time in.
+              We’re here to help make yours a place that works for you.
+            </p>
+            <ul>
+              <li>
+                <Check size={17} /> Friendly, personal service
+              </li>
+              <li>
+                <Check size={17} /> Gardening and landscaping help
+              </li>
+              <li>
+                <Check size={17} /> Cambourne and nearby villages
+              </li>
+            </ul>
+            <a class="button button-lime" href="#contact">
+              Tell us what you have in mind <ArrowRight size={18} />
+            </a>
+          </div>
+        </section>
+      </div>
+      <MudEdge flip />
       <section class="contact section" id="contact">
         <div class="container contact-inner">
           <div>
             <div class="eyebrow">
-              <span></span> LET’S GET STARTED
+              <LogoMark id="label-mark-4" class="eyebrow-mark" /> Let’s get
+              started
             </div>
             <h2>
               Let’s make something
@@ -245,6 +251,7 @@ const site = Astro.site;
         </div>
       </section>
     </main>
+    <HedgeEdge />
     <footer>
       <div class="container footer-inner">
         <a class="logo footer-logo" href="#top">

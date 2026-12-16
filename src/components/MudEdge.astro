@@ -1,0 +1,41 @@
+---
+// The lumpy bottom of a walnut (soil) section: clumps of soil hanging off
+// it and a few crumbs that have dropped. BootTrail walks out of it.
+interface Props {
+  /** Mirror it, so two soil edges on a page don't look the same. */
+  flip?: boolean;
+}
+const { flip = false } = Astro.props;
+const W = 3840; // wide enough that screens only trim the sides
+const H = 100;
+
+// The soil edge: a band with clumps of different sizes hanging off it, and
+// a few crumbs that have dropped off.
+const clumps: [number, number, number][] = [];
+for (let x = -10, i = 0; x < W + 30; i++) {
+  const r = 14 + Math.abs(Math.sin(i * 1.9)) * 18;
+  clumps.push([x, 34 + Math.sin(i * 0.7) * 6, r]);
+  x += r * 1.25;
+}
+const crumbs = Array.from({ length: Math.floor(W / 240) }, (_, i) => {
+  const x = 120 + i * 240 + Math.sin(i * 2.7) * 70;
+  return [x, 74 + Math.abs(Math.sin(i * 1.3)) * 18, 4 + (i % 3) * 1.5];
+});
+---
+
+<svg
+  class:list={['edge', 'edge-mud', { 'edge-mud-flip': flip }]}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio="xMidYMin slice"
+  aria-hidden="true"
+>
+  <g fill="var(--walnut)">
+    <rect x="-20" y="0" width={W + 40} height="34"></rect>
+    {clumps.map(([cx, cy, r]) => (
+      <circle cx={cx} cy={cy} r={r} />
+    ))}
+    {crumbs.map(([cx, cy, r]) => (
+      <circle cx={cx} cy={cy} r={r} />
+    ))}
+  </g>
+</svg>

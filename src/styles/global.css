@@ -8,20 +8,20 @@
   /* Mixes of the palette */
   --walnut-dark: #2e1c03; /* walnut, 60% towards black */
   --paper: #fcfdf0; /* lime, 85% towards white */
-  --paper-lime: #f8fbdd; /* lime, 65% towards white */
-  --muted: #786240; /* walnut, 25% towards paper: 5.6:1 on paper */
+  --muted: #5e4321; /* walnut, softened: 7.8:1 on lime */
   --olive-pale: #aeb490; /* olive, 40% towards paper */
-  --olive-faint: #d5d9c0; /* olive, 70% towards paper */
-  --paper-dim: #e3e2cc; /* paper, 15% towards walnut */
+  --on-walnut: #e9e4c4; /* body text on walnut: 9.6:1 */
   /* Corner radii: each one φ times the one before, like the logo */
   --radius-s: 10px; /* buttons */
   --radius-m: 16px; /* cards */
-  --radius-l: 26px; /* photo panels */
-  --inset: 16px; /* space round the photo panels */
+  --radius-l: 26px; /* photos */
+  /* The outlined, sticker look: same line as the illustrations */
+  --line: 3px solid var(--walnut);
+  --lift: 0 5px 0 var(--walnut);
 
-  font-family: 'DM Sans', sans-serif;
+  font-family: Nunito, sans-serif;
   color: var(--walnut);
-  background: var(--paper);
+  background: var(--lime);
   font-synthesis: none;
   scroll-behavior: smooth;
 }
@@ -30,6 +30,7 @@
 }
 body {
   margin: 0;
+  overflow-x: hidden;
 }
 a {
   color: inherit;
@@ -42,11 +43,13 @@ a:focus-visible {
 }
 .container {
   width: min(1200px, calc(100% - 80px));
+  max-width: none; /* override Tailwind's own .container breakpoints */
   margin: 0 auto;
 }
+
+/* Header */
 .header {
-  height: 90px;
-  background: var(--paper);
+  height: 96px;
 }
 .header-inner {
   height: 100%;
@@ -58,101 +61,54 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-family: Manrope, sans-serif;
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 32px;
+  font-weight: 900;
   line-height: 0.78;
-  letter-spacing: -2px;
+  letter-spacing: -1px;
 }
 .logo-mark {
-  color: var(--olive);
-  height: 34px;
+  height: 36px;
   width: auto;
   flex-shrink: 0;
 }
 .logo-small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
-  font-weight: 700;
+  font-weight: 800;
   margin-top: 5px;
 }
 .header nav {
   display: flex;
-  gap: 40px;
-  font-size: 14px;
-  font-weight: 600;
+  gap: 36px;
+  font-size: 16px;
+  font-weight: 800;
 }
 .header nav a:hover,
 .text-link:hover {
-  opacity: 0.65;
+  color: var(--terracotta);
 }
 .header-phone {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  border: 1px solid var(--olive-pale);
+  border: var(--line);
   border-radius: var(--radius-s);
-  font-size: 14px;
-  font-weight: 700;
-  transition: background 0.2s;
+  background: var(--paper);
+  box-shadow: 0 3px 0 var(--walnut);
+  font-size: 15px;
+  font-weight: 800;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 .header-phone:hover {
-  background: var(--paper-lime);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--walnut);
 }
-.hero {
-  position: relative;
-  min-height: 620px;
-  margin: 0 var(--inset);
-  border-radius: var(--radius-l);
-  color: var(--paper);
-  display: flex;
-  align-items: center;
-  background: var(--walnut);
-  overflow: hidden;
-}
-.hero-photo,
-.hero-shade {
-  position: absolute;
-  inset: 0;
-}
-.hero-photo {
-  background: url('https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=2200&q=85')
-    center 52% / cover;
-}
-.hero-shade {
-  background: linear-gradient(
-    90deg,
-    rgba(46, 28, 3, 0.87) 0%,
-    rgba(46, 28, 3, 0.65) 42%,
-    rgba(46, 28, 3, 0.1) 100%
-  );
-}
-.hero-content {
-  position: relative;
-  padding: 85px 0 135px;
-}
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  font-weight: 700;
-  color: var(--walnut);
-}
-.eyebrow span {
-  width: 25px;
-  height: 1px;
-  background: var(--terracotta);
-}
-.eyebrow.light {
-  color: var(--lime);
-}
-.eyebrow.light span {
-  background: var(--terracotta);
-}
+
+/* Type */
 h1,
 h2,
 h3,
@@ -162,178 +118,352 @@ p {
 h1,
 h2,
 h3 {
-  font-family: Manrope, sans-serif;
-  letter-spacing: -0.035em;
-}
-h1 {
-  font-size: clamp(54px, 6.8vw, 92px);
-  line-height: 1.05;
-  margin: 25px 0;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 }
 h1 em,
 h2 em {
   font-style: normal;
-  color: var(--lime);
+  color: var(--terracotta);
 }
-.hero-content > p {
-  font-size: 18px;
-  line-height: 1.7;
-  max-width: 500px;
-  color: var(--paper);
-}
-.hero-actions,
-.contact-actions {
+.eyebrow {
   display: flex;
   align-items: center;
-  gap: 30px;
-  margin-top: 35px;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 800;
 }
+.eyebrow-mark {
+  height: 18px;
+  width: auto;
+  color: var(--terracotta);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  border-bottom: 3px solid var(--terracotta);
+  padding-bottom: 4px;
+  transition: color 0.15s;
+}
+
+/* Buttons: outlined, with a solid edge underneath that they press into */
 .button {
-  min-height: 55px;
+  min-height: 56px;
   padding: 0 24px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 12px;
+  border: var(--line);
   border-radius: var(--radius-s);
-  font-weight: 700;
-  font-size: 14px;
+  box-shadow: var(--lift);
+  font-weight: 800;
+  font-size: 16px;
   transition:
-    transform 0.2s,
-    background 0.2s;
+    transform 0.15s,
+    box-shadow 0.15s;
 }
 .button:hover {
   transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--walnut);
+}
+.button:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--walnut);
 }
 .button-lime {
   background: var(--lime);
   color: var(--walnut);
 }
-.hero-link,
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 13px;
-  font-size: 14px;
-  font-weight: 700;
+.button-dark {
+  background: var(--walnut);
+  color: var(--lime);
+  box-shadow: 0 5px 0 var(--walnut-dark);
 }
-.hero-bottom {
+.button-dark:hover {
+  box-shadow: 0 7px 0 var(--walnut-dark);
+}
+.button-dark:active {
+  box-shadow: 0 1px 0 var(--walnut-dark);
+}
+
+/* Hero: the text sits over the illustration, which fills the section */
+.hero {
+  position: relative;
+  min-height: 760px;
+  padding: 30px 0 260px;
+  overflow: hidden;
+}
+/* Sized by the hero's height and pinned right; the hills run off to the
+   left (overflow) on screens wider than the drawing. */
+.hero-art {
   position: absolute;
-  bottom: 0;
-  width: 100%;
-  border-top: 1px solid #ffffff45;
+  right: 0;
+  bottom: -1px;
+  height: calc(100% + 1px);
+  width: auto;
+  aspect-ratio: 2;
+  overflow: visible;
 }
-.hero-bottom-inner {
-  height: 62px;
+/* Lets the pointer through to the butterfly beside the text. */
+.hero-grid {
+  position: relative;
+  pointer-events: none;
+}
+.hero-content {
+  max-width: 600px;
+  pointer-events: auto;
+}
+h1 {
+  font-size: clamp(52px, 6.4vw, 88px);
+  line-height: 1;
+  margin: 22px 0;
+}
+.hero-content > p {
+  font-size: 20px;
+  line-height: 1.6;
+  max-width: 420px; /* keeps clear of the clouds down to 1000px wide */
+  color: var(--muted);
+}
+.hero-actions,
+.contact-actions {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 10px;
-  letter-spacing: 0.12em;
-  font-weight: 700;
+  flex-wrap: wrap;
+  gap: 28px;
+  margin-top: 34px;
+}
+
+/* Sections alternate: walnut, lime, walnut, lime */
+.section {
+  padding: 100px 0;
+}
+.intro,
+.local-band {
+  background: var(--walnut);
   color: var(--paper);
 }
-.hero-bottom-inner span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.intro h2 em,
+.local h2 em {
+  color: var(--lime);
 }
-.section {
-  padding: 115px 0;
+.intro .eyebrow-mark,
+.local .eyebrow-mark {
+  color: var(--lime);
 }
 .intro {
-  background: var(--paper);
+  position: relative;
+  margin-top: -2px; /* cover the seam under the hero's walnut hill */
+  padding-top: 40px;
+}
+.section h2,
+.local h2 {
+  font-size: clamp(40px, 4.4vw, 60px);
+  line-height: 1.08;
+  margin: 18px 0 0;
 }
 .intro-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 100px;
 }
-.section h2,
-.local h2 {
-  font-size: clamp(40px, 4.4vw, 62px);
-  line-height: 1.12;
-  margin: 24px 0 0;
-}
-.intro h2 em,
-.services h2 em,
-.contact h2 em {
-  color: var(--olive);
-}
 .intro-copy {
   padding-top: 20px;
   max-width: 500px;
 }
 .intro-copy p,
-.section-heading > p,
 .contact p {
-  font-size: 16px;
-  line-height: 1.85;
+  font-size: 18px;
+  line-height: 1.75;
   color: var(--muted);
 }
+.intro-copy p {
+  color: var(--on-walnut);
+}
 .intro-copy p:first-child {
-  color: var(--walnut);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.6;
+  color: var(--paper);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.5;
 }
 .intro-copy .text-link {
-  margin-top: 14px;
-  border-bottom: 1px solid var(--olive-pale);
-  padding-bottom: 8px;
+  margin-top: 10px;
 }
-.services {
-  background: var(--paper);
+
+/* Section edges */
+.edge {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 40px;
 }
+.edge-grass {
+  height: 54px;
+  margin-bottom: -1px;
+}
+.edge-mud {
+  height: 100px;
+  margin-top: -1px;
+}
+/* The boot trail sits over the services content, from the top of the
+   section down onto the third card. */
+.services .container {
+  position: relative;
+}
+.boot-trail {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  overflow: visible; /* the first prints come out of the soil above */
+  pointer-events: none;
+}
+/* Worms in the soil sections, tucked into the empty corners */
+.local-band {
+  position: relative;
+}
+.worm {
+  position: absolute;
+  width: 84px;
+  height: auto;
+}
+.worm-intro-a {
+  left: 6%;
+  bottom: 40px;
+}
+.worm-intro-b {
+  right: 4%;
+  top: 34px;
+  width: 64px;
+}
+.worm-local {
+  right: 6%;
+  bottom: 50px;
+}
+@media (max-width: 750px) {
+  .worm-intro-a {
+    left: auto;
+    right: 20px;
+    bottom: 24px;
+  }
+  .worm-intro-b {
+    display: none;
+  }
+  .worm-local {
+    bottom: 20px;
+  }
+}
+/* A mirrored copy, so the two soil edges don't look the same */
+.edge-mud-flip {
+  transform: scaleX(-1);
+}
+.edge-hedge {
+  height: 112px;
+  margin-bottom: -2px;
+}
+
+/* Services */
 .section-heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: 40px;
-  margin-bottom: 48px;
+  margin-bottom: 52px;
 }
 .section-heading > p {
-  max-width: 320px;
+  max-width: 340px;
   margin: 0;
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--muted);
 }
 .service-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 28px;
 }
 .service-card {
-  background: var(--paper-lime);
+  background: var(--paper);
+  color: var(--walnut);
+  border: var(--line);
   border-radius: var(--radius-m);
-  padding: 34px;
+  box-shadow: 8px 8px 0 var(--terracotta);
+  padding: 30px;
   min-height: 300px;
   display: flex;
   flex-direction: column;
+  transition: transform 0.2s;
+}
+.service-card:nth-child(2) {
+  box-shadow: 8px 8px 0 var(--olive);
+}
+/* A bee buzzing above the third card; on phones, where the cards stack,
+   it sits at the top right of the section instead */
+.service-card {
+  position: relative;
+}
+.bee {
+  position: absolute;
+  height: auto;
+  overflow: visible; /* room for the top of its bob */
+  pointer-events: none;
+}
+.card-bee {
+  top: -190px;
+  right: 30px;
+  width: 130px;
+}
+.section-bee {
+  display: none;
+  top: -58px;
+  right: 0;
+  width: 110px;
+}
+.bee-body {
+  animation: bee-bob 2.4s ease-in-out infinite;
+}
+@keyframes bee-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bee-body {
+    animation: none;
+  }
+}
+.service-card:hover {
+  transform: translateY(-4px) rotate(-1deg);
 }
 .card-top {
   display: flex;
   justify-content: space-between;
   align-items: start;
-  color: var(--terracotta);
 }
 .card-top svg {
   box-sizing: content-box;
   padding: 14px;
+  border: var(--line);
   border-radius: 50%;
-  background: var(--lime);
+  background: var(--paper);
 }
 .card-top span {
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  color: var(--muted);
+  font-size: 14px;
+  font-weight: 800;
 }
 .service-card h3 {
-  font-size: 23px;
-  margin: 38px 0 12px;
+  font-size: 26px;
+  margin: 30px 0 10px;
 }
 .service-card p {
   color: var(--muted);
-  line-height: 1.7;
-  font-size: 14px;
+  line-height: 1.65;
+  font-size: 16px;
   max-width: 300px;
 }
 .service-card a {
@@ -341,41 +471,56 @@ h2 em {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 800;
   margin-top: auto;
   padding-top: 18px;
 }
+.services-motto {
+  margin: 64px 0 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--walnut);
+}
+
+/* Local */
 .local {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  min-height: 550px;
-  margin: var(--inset);
+  align-items: center;
+  gap: 80px;
+  padding: 60px 0 100px;
+}
+.local-frame {
+  transform: rotate(-2deg);
+  border: var(--line);
   border-radius: var(--radius-l);
+  box-shadow: 10px 10px 0 var(--terracotta);
+  border-color: var(--paper);
   overflow: hidden;
-  background: var(--walnut);
-  color: var(--paper);
+  background: var(--olive);
 }
 .local-image {
+  aspect-ratio: 4 / 3.4;
   background: url('https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1200&q=85')
     center/cover;
 }
-.local-content {
-  padding: 90px clamp(40px, 8vw, 130px);
-  align-self: center;
-}
 .local-content p {
   max-width: 450px;
-  color: var(--paper-dim);
-  line-height: 1.8;
-  margin: 25px 0;
+  color: var(--on-walnut);
+  font-size: 18px;
+  line-height: 1.7;
+  margin: 22px 0;
 }
 .local-content ul {
   padding: 0;
+  margin: 0 0 34px;
   list-style: none;
   display: grid;
   gap: 14px;
-  font-size: 14px;
+  font-size: 17px;
+  font-weight: 800;
 }
 .local-content li {
   display: flex;
@@ -383,15 +528,15 @@ h2 em {
   gap: 12px;
 }
 .local-content li svg {
-  color: var(--terracotta);
+  box-sizing: content-box;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: var(--paper);
+  stroke-width: 3;
 }
-.button-outline {
-  border: 1px solid var(--olive-pale);
-  margin-top: 25px;
-}
-.contact {
-  background: var(--paper);
-}
+
+/* Contact */
 .contact-inner {
   display: flex;
   justify-content: space-between;
@@ -399,25 +544,21 @@ h2 em {
 }
 .contact p {
   max-width: 510px;
-  margin: 25px 0 0;
-}
-.button-dark {
-  background: var(--walnut);
-  color: var(--lime);
+  margin: 22px 0 0;
 }
 .contact-flower svg {
-  width: 250px;
-  height: 250px;
-  color: var(--olive-faint);
+  width: 260px;
+  height: 260px;
+  color: var(--olive);
+  transform: rotate(8deg);
 }
-.contact-actions .text-link {
-  border-bottom: 1px solid var(--olive-pale);
-  padding: 8px 0;
-}
+
+/* Footer */
 footer {
-  background: var(--walnut-dark);
+  position: relative; /* sits over the hedge's bottom edge, hiding any seam */
+  background: var(--olive);
   color: var(--paper);
-  padding: 35px 0;
+  padding: 30px 0 40px;
 }
 .footer-inner {
   display: flex;
@@ -426,62 +567,81 @@ footer {
   gap: 20px;
 }
 .footer-logo {
-  font-size: 26px;
+  font-size: 28px;
 }
 .footer-logo .logo-mark {
   color: var(--lime);
 }
 .footer-inner p,
 .footer-inner > span {
-  font-size: 12px;
-  color: var(--paper-dim);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--paper);
   margin: 0;
 }
-@media (max-width: 750px) {
-  :root {
-    --inset: 10px;
-  }
-  .container {
-    width: min(100% - 40px, 1200px);
-  }
-  .header {
-    height: 76px;
-  }
-  .header nav {
+
+/* Below this width the text reaches over the clouds' patch of sky, and the
+   hero's secondary link would run into the sun, so it goes under the button */
+@media (max-width: 1000px) {
+  .hero-cloud {
     display: none;
-  }
-  .header-phone {
-    font-size: 12px;
-  }
-  .hero {
-    min-height: 600px;
-  }
-  .hero-photo {
-    background-position: 60% center;
-  }
-  .hero-shade {
-    background: linear-gradient(
-      90deg,
-      rgba(46, 28, 3, 0.85),
-      rgba(46, 28, 3, 0.4)
-    );
-  }
-  .hero-content {
-    padding: 80px 0 130px;
-  }
-  .hero-content > p {
-    font-size: 16px;
   }
   .hero-actions {
     align-items: flex-start;
     flex-direction: column;
     gap: 22px;
   }
-  .hero-bottom-inner span:last-child {
+}
+.hero-sky-mobile {
+  display: none;
+}
+@media (max-width: 900px) {
+  /* The cards stack, so the trail no longer lands on one */
+  .boot-trail {
     display: none;
   }
+  .local {
+    grid-template-columns: 1fr;
+  }
+  .hero {
+    padding-bottom: 300px;
+  }
+  .local {
+    gap: 50px;
+  }
+}
+@media (max-width: 750px) {
+  .container {
+    width: min(100% - 40px, 1200px);
+  }
+  .header {
+    height: 80px;
+  }
+  .header nav {
+    display: none;
+  }
+  .hero-sky {
+    display: none;
+  }
+  .hero-sky-mobile {
+    display: inline;
+  }
+  .hero {
+    padding-bottom: 400px;
+  }
+
+  .header-phone {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .hero {
+    padding-top: 20px;
+  }
+  .hero-content > p {
+    font-size: 18px;
+  }
   .section {
-    padding: 75px 0;
+    padding: 70px 0;
   }
   .intro-grid {
     grid-template-columns: 1fr;
@@ -498,21 +658,16 @@ footer {
   }
   .service-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
   .service-card {
-    min-height: 245px;
+    min-height: 0;
   }
-  .service-card h3 {
-    margin-top: 25px;
+  .card-bee {
+    display: none;
   }
-  .local {
-    grid-template-columns: 1fr;
-  }
-  .local-image {
-    min-height: 330px;
-  }
-  .local-content {
-    padding: 70px 25px;
+  .section-bee {
+    display: block;
   }
   .contact-flower {
     display: none;
@@ -520,11 +675,23 @@ footer {
   .contact-actions {
     align-items: flex-start;
     flex-direction: column;
-    gap: 18px;
+    gap: 22px;
   }
   .footer-inner {
     align-items: flex-start;
     flex-direction: column;
-    gap: 22px;
+    gap: 18px;
   }
+}
+
+/* On walnut, buttons use a darker edge so it still shows */
+.local-band .button {
+  border-color: var(--walnut-dark);
+  box-shadow: 0 5px 0 var(--walnut-dark);
+}
+.local-band .button:hover {
+  box-shadow: 0 7px 0 var(--walnut-dark);
+}
+.local-band .button:active {
+  box-shadow: 0 1px 0 var(--walnut-dark);
 }

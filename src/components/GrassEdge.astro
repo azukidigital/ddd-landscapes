@@ -1,0 +1,31 @@
+---
+// A row of grass blades on an olive strip. Put it directly above a walnut
+// (soil) section. The blade heights repeat, so it can be any width.
+const W = 3840; // wide enough that screens only trim the sides
+const BASE = 34;
+let d = `M0 ${BASE + 20} L0 ${BASE}`;
+for (let x = 0, i = 0; x < W; i++) {
+  const w = 12 + ((i * 7) % 5);
+  const h = 12 + Math.abs(Math.sin(i * 1.7)) * 20;
+  const lean = Math.sin(i * 2.3) * 5;
+  d += ` Q${x + w * 0.35} ${BASE - h * 0.6} ${x + w / 2 + lean} ${BASE - h}`;
+  d += ` Q${x + w * 0.65} ${BASE - h * 0.6} ${x + w} ${BASE}`;
+  x += w;
+}
+d += ` L${W} ${BASE + 20} Z`;
+---
+
+<svg
+  class="edge edge-grass"
+  viewBox={`0 0 ${W} ${BASE + 20}`}
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+>
+  <path
+    d={d}
+    fill="var(--olive)"
+    stroke="var(--walnut)"
+    stroke-width="3"
+    stroke-linejoin="round"
+  ></path>
+</svg>

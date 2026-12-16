@@ -1,0 +1,42 @@
+---
+// A hedge of round bushes that grows into the olive footer. Each outline is
+// drawn first and every fill on top, so only the outside edge of the hedge
+// shows. The drawing is wide enough (W) that screens up to that width only
+// trim its sides, never the tops of the bushes.
+const W = 3840;
+const TOP = -12; // room above the tallest bush and its outline
+const bushes: [number, number, number][] = [];
+for (let x = -10, i = 0; x < W + 40; i++) {
+  const r = 26 + Math.abs(Math.sin(i * 1.3)) * 16;
+  bushes.push([x, 62 - r * 0.55, r]);
+  x += r * 1.3;
+}
+---
+
+<svg
+  class="edge edge-hedge"
+  viewBox={`0 ${TOP} ${W} ${100 - TOP}`}
+  preserveAspectRatio="xMidYMax slice"
+  aria-hidden="true"
+>
+  <g stroke="var(--walnut)" stroke-width="6" fill="var(--walnut)">
+    {bushes.map(([cx, cy, r]) => (
+      <circle cx={cx} cy={cy} r={r} />
+    ))}
+  </g>
+  <g fill="var(--olive)">
+    {bushes.map(([cx, cy, r]) => (
+      <circle cx={cx} cy={cy} r={r} />
+    ))}
+    <rect x="-20" y="60" width={W + 40} height="44"></rect>
+  </g>
+  <g fill="none" stroke="var(--walnut)" stroke-width="3" stroke-linecap="round">
+    {bushes
+      .filter((_, i) => i % 2 === 0)
+      .map(([cx, cy, r]) => (
+        <path
+          d={`M${cx - r * 0.35} ${cy - r * 0.1}q${r * 0.2} -${r * 0.25} ${r * 0.4} 0`}
+        />
+      ))}
+  </g>
+</svg>
