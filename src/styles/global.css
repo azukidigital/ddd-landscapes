@@ -25,6 +25,36 @@
   font-synthesis: none;
   scroll-behavior: smooth;
 }
+
+@media not (forced-colors: active) {
+  @supports (scrollbar-width: thin) and (scrollbar-color: auto) {
+    :root {
+      scrollbar-width: thin;
+      scrollbar-color: var(--olive) var(--lime);
+    }
+  }
+
+  @supports not ((scrollbar-width: thin) and (scrollbar-color: auto)) {
+    :root::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    :root::-webkit-scrollbar-track {
+      background: var(--lime);
+    }
+
+    :root::-webkit-scrollbar-thumb {
+      background: var(--olive);
+      border-radius: 999px;
+    }
+
+    :root::-webkit-scrollbar-thumb:hover {
+      background: var(--walnut);
+    }
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -208,7 +238,6 @@ h2 em {
   aspect-ratio: 2;
   overflow: visible;
 }
-/* Lets the pointer through to the butterfly beside the text. */
 .hero-grid {
   position: relative;
   pointer-events: none;
@@ -387,7 +416,13 @@ h1 {
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
 }
+.service-card-slot {
+  display: grid;
+}
 .service-card {
+  --card-rise: 0px;
+
+  position: relative;
   background: var(--paper);
   color: var(--walnut);
   border: var(--line);
@@ -397,20 +432,18 @@ h1 {
   min-height: 300px;
   display: flex;
   flex-direction: column;
+  translate: 0 var(--card-rise);
   transition: transform 0.2s;
 }
-.service-card:nth-child(2) {
+.service-card-slot:nth-child(2) .service-card {
   box-shadow: 8px 8px 0 var(--olive);
 }
 /* A bee buzzing above the third card; on phones, where the cards stack,
    it sits at the top right of the section instead */
-.service-card {
-  position: relative;
-}
 .bee {
   position: absolute;
   height: auto;
-  overflow: visible; /* room for the top of its bob */
+  overflow: visible;
   pointer-events: none;
 }
 .card-bee {
@@ -424,19 +457,6 @@ h1 {
   right: 0;
   width: 110px;
 }
-.bee-body {
-  animation: bee-bob 2.4s ease-in-out infinite;
-}
-@keyframes bee-bob {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bee-body {
-    animation: none;
-  }
-}
 .service-card:hover {
   transform: translateY(-4px) rotate(-1deg);
 }
@@ -445,12 +465,18 @@ h1 {
   justify-content: space-between;
   align-items: start;
 }
-.card-top svg {
-  box-sizing: content-box;
-  padding: 14px;
-  border: var(--line);
-  border-radius: 50%;
-  background: var(--paper);
+.service-icon {
+  width: 68px;
+  height: 68px;
+  overflow: visible;
+}
+.service-icon-art {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 0.3s;
+}
+.service-card:hover .service-icon-art {
+  transform: rotate(-6deg) scale(1.06);
 }
 .card-top span {
   font-size: 14px;
@@ -694,4 +720,26 @@ footer {
 }
 .local-band .button:active {
   box-shadow: 0 1px 0 var(--walnut-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+
+  .header-phone,
+  .button,
+  .service-card,
+  .service-icon-art,
+  .text-link {
+    transition: none;
+  }
+
+  .header-phone:hover,
+  .button:hover,
+  .button:active,
+  .service-card:hover,
+  .service-card:hover .service-icon-art {
+    transform: none;
+  }
 }

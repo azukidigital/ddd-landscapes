@@ -1,0 +1,74 @@
+---
+// Illustrated service icons, drawn in the same outlined style as the bee,
+// worms and hero: a walnut line with palette fills, set in a round badge.
+interface Props {
+  name: 'maintenance' | 'fencing' | 'patio';
+  class?: string;
+}
+const { name, class: className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['service-icon', className]}
+  viewBox="0 0 64 64"
+  aria-hidden="true"
+  stroke="var(--walnut)"
+  stroke-width="3"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="32" cy="32" r="29.5" fill="var(--lime)"></circle>
+  <g class="service-icon-art">
+    {
+      name === 'maintenance' && (
+        <>
+          <!-- a sprout coming up out of a mound of soil -->
+          <path d="M32 40V23" fill="none" />
+          <path
+            d="M32 32c-3-7-10-9-15-7 1 6 8 9 15 7z"
+            fill="var(--olive)"
+          />
+          <path
+            d="M32 26c2-7 9-10 15-8-1 6-8 10-15 8z"
+            fill="var(--olive)"
+          />
+          <path
+            d="M12 49c4-7 12-10 20-10s16 3 20 10z"
+            fill="var(--terracotta)"
+          />
+          <path d="M23 45h.01M40 44h.01M33 46h.01" fill="none" />
+        </>
+      )
+    }
+    {
+      name === 'fencing' && (
+        <>
+          <!-- three pickets on two rails, standing on the ground -->
+          <g stroke-width="2.5">
+            <rect x="10" y="26" width="44" height="6" rx="1.5" fill="var(--olive)" />
+            <rect x="10" y="38" width="44" height="6" rx="1.5" fill="var(--olive)" />
+            <path d="M15.5 49V22l3.5-4.5 3.5 4.5v27z" fill="var(--paper)" />
+            <path d="M28.5 49V20l3.5-4.5 3.5 4.5v29z" fill="var(--paper)" />
+            <path d="M41.5 49V22l3.5-4.5 3.5 4.5v27z" fill="var(--paper)" />
+          </g>
+          <path d="M11 49.5h42" fill="none" />
+        </>
+      )
+    }
+    {
+      name === 'patio' && (
+        <>
+          <!-- a shrub behind a patch of paving -->
+          <circle cx="42" cy="26" r="8" fill="var(--olive)" />
+          <circle cx="23" cy="29" r="5" fill="var(--olive)" />
+          <path d="M20 35h24l8 15H12z" fill="var(--terracotta)" />
+          <path
+            d="M28 35l-2.7 15M36 35l2.7 15M16 42.5h32"
+            fill="none"
+            stroke-width="2.5"
+          />
+        </>
+      )
+    }
+  </g>
+</svg>

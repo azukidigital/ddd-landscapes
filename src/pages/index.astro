@@ -4,10 +4,7 @@ import {
   ArrowRight,
   Check,
   Flower2,
-  Fence,
-  Hammer,
   Phone,
-  Sprout,
 } from '@lucide/astro';
 import Bee from '../components/Bee.astro';
 import BootTrail from '../components/BootTrail.astro';
@@ -16,29 +13,30 @@ import HedgeEdge from '../components/HedgeEdge.astro';
 import HeroScene from '../components/HeroScene.astro';
 import LogoMark from '../components/LogoMark.astro';
 import MudEdge from '../components/MudEdge.astro';
+import ServiceIcon from '../components/ServiceIcon.astro';
 import Worm from '../components/Worm.astro';
 import '../styles/global.css';
 
 const services = [
   {
     number: '01',
-    icon: Sprout,
+    icon: 'maintenance',
     title: 'Garden maintenance',
     text: 'A helping hand to keep your garden looking its best, from regular upkeep to a seasonal tidy-up.',
   },
   {
     number: '02',
-    icon: Fence,
+    icon: 'fencing',
     title: 'Fencing',
     text: 'From repairing a tired fence to putting up something new, we can help make your garden feel secure again.',
   },
   {
     number: '03',
-    icon: Hammer,
+    icon: 'patio',
     title: 'Patios & landscaping',
     text: 'Thoughtful, practical improvements to make more of your outdoor space, including small patios and decking.',
   },
-];
+] as const;
 const site = Astro.site;
 ---
 
@@ -110,7 +108,7 @@ const site = Astro.site;
         <Worm class="worm-intro-a" />
         <Worm class="worm-intro-b" flip />
         <div class="container intro-grid">
-          <div>
+          <div data-scroll-rise>
             <div class="eyebrow">
               <LogoMark id="label-mark-1" class="eyebrow-mark" /> Hello, we’re
               DDD Landscapes
@@ -120,7 +118,7 @@ const site = Astro.site;
               <br />a <em>long way.</em>
             </h2>
           </div>
-          <div class="intro-copy">
+          <div class="intro-copy" data-scroll-rise>
             <p>
               Hi, I’m Dave. I help people in and around Cambourne get more
               enjoyment out of their gardens.
@@ -142,7 +140,7 @@ const site = Astro.site;
         <div class="container">
           <BootTrail />
           <Bee class="section-bee" />
-          <div class="section-heading">
+          <div class="section-heading" data-scroll-rise>
             <div>
               <div class="eyebrow">
                 <LogoMark id="label-mark-2" class="eyebrow-mark" /> How we can
@@ -156,22 +154,24 @@ const site = Astro.site;
             </div>
           </div>
           <div class="service-grid">
-            {services.map(({ number, icon: Icon, title, text }, i) => (
-              <article class="service-card">
-                {i === 2 && <Bee class="card-bee" />}
-                <div class="card-top">
-                  <Icon size={34} stroke-width={1.4} />
-                  <span>{number} / 03</span>
-                </div>
-                <h3>{title}</h3>
-                <p>{text}</p>
-                <a
-                  href="#contact"
-                  aria-label={`Ask about ${title.toLowerCase()}`}
-                >
-                  Let’s discuss <ArrowRight size={16} />
-                </a>
-              </article>
+            {services.map(({ number, icon, title, text }, i) => (
+              <div class="service-card-slot">
+                <article class="service-card">
+                  {i === 2 && <Bee class="card-bee" />}
+                  <div class="card-top">
+                    <ServiceIcon name={icon} />
+                    <span>{number} / 03</span>
+                  </div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  <a
+                    href="#contact"
+                    aria-label={`Ask about ${title.toLowerCase()}`}
+                  >
+                    Let’s discuss <ArrowRight size={16} />
+                  </a>
+                </article>
+              </div>
             ))}
           </div>
           <p class="services-motto">Down to earth, from the ground up.</p>
@@ -188,7 +188,7 @@ const site = Astro.site;
               aria-label="A green garden filled with plants"
             ></div>
           </div>
-          <div class="local-content">
+          <div class="local-content" data-scroll-rise>
             <div class="eyebrow">
               <LogoMark id="label-mark-3" class="eyebrow-mark" /> Rooted in the
               community
@@ -222,7 +222,7 @@ const site = Astro.site;
       <MudEdge flip />
       <section class="contact section" id="contact">
         <div class="container contact-inner">
-          <div>
+          <div data-scroll-rise>
             <div class="eyebrow">
               <LogoMark id="label-mark-4" class="eyebrow-mark" /> Let’s get
               started
@@ -264,5 +264,8 @@ const site = Astro.site;
         <span>© {new Date().getFullYear()} DDD Landscapes</span>
       </div>
     </footer>
+    <script>
+      import '../scripts/scroll-motion';
+    </script>
   </body>
 </html>

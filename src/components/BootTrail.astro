@@ -105,6 +105,7 @@ const steps = Array.from({ length: STEPS }, (_, i) => {
   </defs>
   {steps.map(({ x, y, angle, side, opacity }) => (
     <use
+      class="boot-print"
       href="#boot"
       opacity={opacity}
       transform={`translate(${x} ${y}) rotate(${angle}) scale(0.85 ${side * 0.85})`}

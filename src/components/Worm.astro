@@ -1,75 +1,12 @@
 ---
-// A little earthworm for the soil (walnut) sections: an outlined body with
-// a face. It crawls on the spot: a gentle wave runs from its tail to its
-// head while the body bunches up and stretches out again. The rings and eye
-// ride along. Position it with the class.
+import { WORM_HEAD, wormPose } from '../lib/worm';
+
 interface Props {
   class?: string;
   flip?: boolean;
-  /** Seconds to wait before crawling, so worms on a page don't move in step. */
 }
 const { class: className = '', flip = false } = Astro.props;
-
-const HEAD = 112; // x of the head; the body bunches up towards it
-const TAIL = 12;
-const MID = 24; // the body's resting height
-const WAVE = 5; // how far the wave lifts the body
-const FRAMES = 12;
-const POINTS = 11;
-
-type Point = [number, number];
-// The body at a moment in the crawl, as points from tail to head.
-const body = (phase: number): Point[] => {
-  // Bunch up (shorter) and stretch out (full length) once per wave.
-  const squeeze = 1 - 0.07 * (0.5 + 0.5 * Math.sin(phase));
-  return Array.from({ length: POINTS }, (_, i) => {
-    const u = i / (POINTS - 1);
-    const x = HEAD - (HEAD - (TAIL + u * (HEAD - TAIL))) * squeeze;
-    // Less movement at the very ends.
-    const ends = 0.55 + 0.45 * Math.sin(Math.PI * u);
-    return [x, MID + WAVE * ends * Math.sin(u * 2 * Math.PI * 1.2 - phase)];
-  });
-};
-// A smooth path through the points (Catmull-Rom as cubic curves), always
-// with the same commands, so one frame can morph into the next.
-const smooth = (p: Point[]) => {
-  const f = (n: number) => n.toFixed(2);
-  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[Math.max(i - 1, 0)];
-    const b = p[i];
-    const c = p[i + 1];
-    const e = p[Math.min(i + 2, p.length - 1)];
-    d +=
-      `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)}` +
-      ` ${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)}` +
-      ` ${f(c[0])} ${f(c[1])}`;
-  }
-  return d;
-};
-const frames = Array.from({ length: FRAMES + 1 }, (_, i) =>
-  body((i / FRAMES) * 2 * Math.PI),
-);
-const shapes = frames.map(smooth).join(';');
-// How a point on the body moves, as translations from its first position.
-const follow = (i: number) =>
-  frames
-    .map((p) => {
-      const [x, y] = p[i];
-      const [x0, y0] = frames[0][i];
-      return `${(x - x0).toFixed(2)} ${(y - y0).toFixed(2)}`;
-    })
-    .join(';');
-const ringAt = (i: number) => {
-  const [x, y] = frames[0][i];
-  return `M${x - 3} ${y - 4}v8M${x + 3} ${y - 4}v8`;
-};
-const [headX, headY] = frames[0][POINTS - 1];
-const motion = {
-  dur: '2.6s',
-  begin: '0s',
-  repeatCount: 'indefinite',
-};
+const { points, outline } = wormPose(0);
 ---
 
 <svg
@@ -81,41 +18,35 @@ const motion = {
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d={smooth(frames[0])} stroke="var(--walnut-dark)" stroke-width="15">
-    <animate attributeName="d" values={shapes} {...motion}></animate>
-  </path>
-  <path d={smooth(frames[0])} stroke="var(--terracotta)" stroke-width="9">
-    <animate attributeName="d" values={shapes} {...motion}></animate>
-  </path>
-  {[3, 6].map((i) => (
-    <path d={ringAt(i)} stroke="var(--walnut-dark)" stroke-width="2">
-      <animateTransform
-        attributeName="transform"
-        type="translate"
-        values={follow(i)}
-        {...motion}
+  <g class="worm-crawl">
+    <path
+      class="worm-body"
+      d={outline}
+      stroke="var(--walnut-dark)"
+      stroke-width="15"
+    />
+    <path
+      class="worm-body"
+      d={outline}
+      stroke="var(--terracotta)"
+      stroke-width="9"
+    />
+    {[3, 6].map((i) => (
+      <path
+        data-worm-point={i}
+        d="M-3-4v8M3-4v8"
+        transform={`translate(${points[i].join(' ')})`}
+        stroke="var(--walnut-dark)"
+        stroke-width="2"
       />
-    </path>
-  ))}
-  <circle cx={headX - 2} cy={headY - 2} r="2" fill="var(--walnut-dark)">
-    <animateTransform
-      attributeName="transform"
-      type="translate"
-      values={follow(POINTS - 1)}
-      {...motion}
-    ></animateTransform>
-  </circle>
+    ))}
+    <circle
+      data-worm-point={WORM_HEAD}
+      cx="-2"
+      cy="-2"
+      r="2"
+      transform={`translate(${points[WORM_HEAD].join(' ')})`}
+      fill="var(--walnut-dark)"
+    />
+  </g>
 </svg>
-
-<script>
-  // The worms only crawl while the pointer is over them, and never when
-  // reduced motion is set.
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  document.querySelectorAll<SVGSVGElement>('svg.worm').forEach((svg) => {
-    svg.pauseAnimations();
-    svg.addEventListener('mouseenter', () => {
-      if (!still.matches) svg.unpauseAnimations();
-    });
-    svg.addEventListener('mouseleave', () => svg.pauseAnimations());
-  });
-</script>

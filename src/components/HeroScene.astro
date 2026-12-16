@@ -181,33 +181,31 @@ const rays = [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
   const r = (a * Math.PI) / 180;
   return [Math.cos(r), Math.sin(r)];
 });
-// The ground the wheelbarrow rolls along: its wheel sits a little above the
-// front hill's top edge. Sampled every GROUND_STEP across the whole scene,
-// for the script below.
-const frontCurves: Point[][] = [];
-for (let x = FAR_LEFT; x < front[0][0]; x += 400) {
-  const [x0, y0] = front[0];
-  const end = Math.min(x + 400, x0);
-  const h = HEIGHTS.get(front) ?? 20;
-  frontCurves.push([
-    [x, y0],
-    [x + 130, y0 - h],
-    [end - 130, y0 - h],
-    [end, y0],
-  ]);
-}
-const groundTop = (x: number) => {
-  if (x >= front[0][0]) return top(front, x);
-  const c = frontCurves.find((c) => x >= c[0][0] && x <= c[3][0])!;
-  return top(c, x);
-};
+// The wheel follows the front hill as it rolls, sampled in drawing units.
 const BARROW = { x: 1190, y: 556, wheelX: 22, wheelY: 66, wheelR: 17 };
 const HOME = BARROW.x + BARROW.wheelX;
-const sink = BARROW.y + BARROW.wheelY + BARROW.wheelR - groundTop(HOME);
-const GROUND_STEP = 10;
+const sink = BARROW.y + BARROW.wheelY + BARROW.wheelR - top(front, HOME);
+const GROUND_STEP = 16;
+const groundTop = (x: number) => {
+  const [start, height] = front[0];
+  if (x >= start) return top(front, x);
+
+  const left = FAR_LEFT + Math.floor((x - FAR_LEFT) / 400) * 400;
+  const right = Math.min(left + 400, start);
+  const waveHeight = HEIGHTS.get(front)!;
+  return top(
+    [
+      [left, height],
+      [left + 130, height - waveHeight],
+      [right - 130, height - waveHeight],
+      [right, height],
+    ],
+    x,
+  );
+};
 const ground = Array.from(
-  { length: (1800 - FAR_LEFT) / GROUND_STEP + 1 },
-  (_, i) => +(groundTop(FAR_LEFT + i * GROUND_STEP) + sink).toFixed(1),
+  { length: (1600 - FAR_LEFT) / GROUND_STEP + 1 },
+  (_, i) => +(groundTop(FAR_LEFT + i * GROUND_STEP) + sink).toFixed(2),
 );
 const barrowData = JSON.stringify({
   ...BARROW,
@@ -215,28 +213,6 @@ const barrowData = JSON.stringify({
   step: GROUND_STEP,
   ground,
 });
-
-// The butterfly's flight, relative to where it is drawn: a small, uneven
-// wander, smoothed into a closed loop.
-const WANDER = [
-  [0, 0],
-  [12, -7],
-  [22, -3],
-  [19, 6],
-  [8, 4],
-  [-3, 9],
-  [-15, 5],
-  [-18, -5],
-  [-9, -8],
-];
-const FLIGHT =
-  WANDER.map((p, i) => {
-    const n = WANDER.length;
-    const [a, b, c, d] = [-1, 0, 1, 2].map((k) => WANDER[(i + k + n) % n]);
-    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
-    const c2 = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6];
-    return `${i ? '' : `M${b[0]} ${b[1]}`}C${c1} ${c2} ${c}`;
-  }).join('') + 'Z';
 ---
 
 <svg
@@ -255,43 +231,24 @@ const FLIGHT =
       ))}
       <circle r="54" fill="var(--terracotta)"></circle>
     </g>
-    <g id="hero-butterfly" stroke-width="3">
-      <!-- the wings fold in towards the body and open again -->
-      <g>
-        <animateTransform
-          attributeName="transform"
-          type="scale"
-          values="1 1;0.35 1;1 1;0.35 1;1 1;0.35 1;1 1;1 1"
-          keyTimes="0;0.08;0.16;0.24;0.32;0.4;0.48;1"
-          dur="1.7s"
-          repeatCount="indefinite"
-        ></animateTransform>
-        <ellipse
-          cx="-13"
-          cy="-9"
-          rx="14"
-          ry="10"
-          fill="var(--terracotta)"
-        ></ellipse>
-        <ellipse
-          cx="13"
-          cy="-9"
-          rx="14"
-          ry="10"
-          fill="var(--terracotta)"
-        ></ellipse>
-        <ellipse cx="-9" cy="8" rx="9" ry="7" fill="var(--lime)"></ellipse>
-        <ellipse cx="9" cy="8" rx="9" ry="7" fill="var(--lime)"></ellipse>
-      </g>
-      <path d="M0-14V16M0-14l-6-10M0-14l6-10" fill="none"></path>
+    <g id="hero-butterfly-wings" stroke-width="3">
+      <ellipse cx="-13" cy="-9" rx="14" ry="10" fill="var(--terracotta)" />
+      <ellipse cx="13" cy="-9" rx="14" ry="10" fill="var(--terracotta)" />
+      <ellipse cx="-9" cy="8" rx="9" ry="7" fill="var(--lime)" />
+      <ellipse cx="9" cy="8" rx="9" ry="7" fill="var(--lime)" />
     </g>
-    <!-- a lazy figure of eight for the butterfly to drift along -->
-    <path id="hero-flight" d={FLIGHT}></path>
+    <path id="hero-flight" d="M0 0C8-10 17-10 24-5S31 4 38 1"></path>
+    <path
+      id="hero-hover-flight"
+      d="M0 0C4-8 18-11 22-3S16 9 8 4S-8 12-15 5S-18-8-9-8S-4 0 0 0Z"
+    ></path>
   </defs>
 
   <!-- sky, on wider screens -->
   <g class="hero-sky">
-    <use href="#hero-sun" transform="translate(1270 250)"></use>
+    <g class="hero-sun">
+      <use href="#hero-sun" transform="translate(1270 250)"></use>
+    </g>
     {clouds.map((puffs) => (
       <g class="hero-cloud">
         <g stroke-width="8">
@@ -320,7 +277,9 @@ const FLIGHT =
        text, so the sun sits low on the right, setting behind the hill, with
        the butterfly beside it -->
   <g class="hero-sky-mobile">
-    <use href="#hero-sun" transform="translate(1388 466) scale(0.85)"></use>
+    <g class="hero-sun">
+      <use href="#hero-sun" transform="translate(1388 466) scale(0.85)"></use>
+    </g>
   </g>
 
   <!-- back hill, with a couple of bushes on it -->
@@ -423,7 +382,7 @@ const FLIGHT =
   <path d={edge(middle)} fill="none"></path>
   <path d={middleTufts.join('')} fill="none" stroke-width="3"></path>
   {flowers.map(({ x, ground, head, petals, colour }) => (
-    <g stroke-width="3">
+    <g class="hero-flower" stroke-width="3">
       <path
         d={`M${x} ${ground}V${head[1]}M${x} ${ground - 10}q10-2 12-12q-10 0-12 8`}
         fill="var(--olive)"
@@ -435,16 +394,18 @@ const FLIGHT =
     </g>
   ))}
 
-  <!-- wheelbarrow, side on: wheel at the front, handles and a leg behind.
-       Hovered, it rolls off across the screen and back, leaving a track. -->
-  <path
-    class="barrow-trail"
-    fill="none"
-    stroke="var(--walnut)"
-    stroke-width="3"
-    stroke-dasharray="9 7"
-    stroke-linecap="butt"
-  ></path>
+  <!-- The wheelbarrow rolls along the front hill and leaves a track. -->
+  {['barrow-trail', 'barrow-hover-trail'].map((className) => (
+    <path
+      class={className}
+      fill="none"
+      stroke="var(--walnut)"
+      stroke-width="3"
+      stroke-dasharray="9 7"
+      opacity="0.55"
+      stroke-linecap="butt"
+    />
+  ))}
   <g
     class="barrow"
     data-barrow={barrowData}
@@ -459,9 +420,26 @@ const FLIGHT =
     ></path>
     <path d="M30 18H100" fill="none" stroke-width="3"></path>
     <g class="barrow-wheel">
-      <circle cx="22" cy="66" r="17" fill="var(--paper)"></circle>
-      <path d="M22 52v28M8 66h28" fill="none" stroke-width="2"></path>
-      <circle cx="22" cy="66" r="4" fill="var(--walnut)"></circle>
+      <g transform={`translate(${BARROW.wheelX} ${BARROW.wheelY})`}>
+        <circle
+          r={BARROW.wheelR}
+          fill="var(--walnut-dark)"
+          stroke-width="2"
+        ></circle>
+        <circle r="11.4" fill="var(--olive-pale)" stroke-width="1.6"></circle>
+        <circle r="9.4" fill="var(--paper)" stroke="none"></circle>
+        {[0, 90, 180, 270].map((angle) => (
+          <ellipse
+            cy="-6.6"
+            rx="1.7"
+            ry="1.1"
+            transform={`rotate(${angle})`}
+            fill="var(--muted)"
+            stroke="none"
+          />
+        ))}
+        <circle r="2.8" fill="var(--walnut)" stroke="none"></circle>
+      </g>
     </g>
   </g>
 
@@ -474,196 +452,22 @@ const FLIGHT =
     stroke-width="3"
   ></path>
   <!-- the butterfly flies in front of everything -->
-  <g class="hero-sky" transform="translate(1170 372)">
-    <!-- a still target for the pointer, bigger than the butterfly -->
-    <circle
-      class="butterfly-hover"
-      r="50"
-      fill="transparent"
-      stroke="none"
-    ></circle>
-    <g>
-      <animateMotion dur="16s" repeatCount="indefinite">
-        <mpath href="#hero-flight"></mpath>
-      </animateMotion>
-      <!-- each beat of the wings lifts it a little, then it sinks in the glide -->
-      <g>
-        <animateTransform
-          attributeName="transform"
-          type="translate"
-          values="0 0;0 -2;0 -1;0 -3;0 -2;0 -4;0 -3;0 0"
-          keyTimes="0;0.08;0.16;0.24;0.32;0.4;0.48;1"
-          dur="1.7s"
-          repeatCount="indefinite"
-        ></animateTransform>
-        <use href="#hero-butterfly" transform="rotate(-18) scale(1.3)"></use>
+  {[
+    { sky: 'hero-sky', x: 1170, y: 372, scale: 1.3 },
+    { sky: 'hero-sky-mobile', x: 1250, y: 432, scale: 1.2 },
+  ].map(({ sky, x, y, scale }) => (
+    <g class={sky} transform={`translate(${x} ${y})`}>
+      <g class="butterfly-flight">
+        <circle r="46" fill="transparent" stroke="none"></circle>
+        <g class="butterfly-hover-flight" pointer-events="none">
+          <g transform={`rotate(-18) scale(${scale})`} stroke-width="3">
+            <g class="butterfly-wings-scroll">
+              <use class="butterfly-wings" href="#hero-butterfly-wings"></use>
+            </g>
+            <path d="M0-14V16M0-14l-6-10M0-14l6-10" fill="none"></path>
+          </g>
+        </g>
       </g>
     </g>
-  </g>
-  <g class="hero-sky-mobile" transform="translate(1250 432)">
-    <!-- a still target for the pointer, bigger than the butterfly -->
-    <circle
-      class="butterfly-hover"
-      r="50"
-      fill="transparent"
-      stroke="none"
-    ></circle>
-    <g>
-      <animateMotion dur="16s" repeatCount="indefinite">
-        <mpath href="#hero-flight"></mpath>
-      </animateMotion>
-      <!-- each beat of the wings lifts it a little, then it sinks in the glide -->
-      <g>
-        <animateTransform
-          attributeName="transform"
-          type="translate"
-          values="0 0;0 -2;0 -1;0 -3;0 -2;0 -4;0 -3;0 0"
-          keyTimes="0;0.08;0.16;0.24;0.32;0.4;0.48;1"
-          dur="1.7s"
-          repeatCount="indefinite"
-        ></animateTransform>
-        <use href="#hero-butterfly" transform="rotate(-18) scale(1.2)"></use>
-      </g>
-    </g>
-  </g>
+  ))}
 </svg>
-
-<script>
-  // SVG animations ignore the reduced-motion setting, so pause them here.
-  // Where there is a mouse the butterfly flies only while it is hovered; on
-  // touch screens it flies all the time. Nothing else in the scene moves.
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const mouse = window.matchMedia('(hover: hover)');
-  document.querySelectorAll<SVGSVGElement>('svg.hero-art').forEach((svg) => {
-    if (still.matches || mouse.matches) svg.pauseAnimations();
-    svg.querySelectorAll('.butterfly-hover').forEach((target) => {
-      target.parentElement?.addEventListener('mouseenter', () => {
-        if (mouse.matches && !still.matches) svg.unpauseAnimations();
-      });
-      target.parentElement?.addEventListener('mouseleave', () => {
-        if (mouse.matches) svg.pauseAnimations();
-      });
-    });
-  });
-</script>
-
-<script>
-  // The wheelbarrow: hovered (or tapped), it is pushed off to the left
-  // across the screen, wheel first and tipped up onto its wheel, then rolls
-  // back in from the right to where it was. Its wheel leaves a track that
-  // fades once it is home.
-  type Barrow = {
-    x: number;
-    y: number;
-    wheelX: number;
-    wheelY: number;
-    wheelR: number;
-    from: number;
-    step: number;
-    ground: number[];
-  };
-  const SPEED = 420; // drawing units a second
-  const TIP = -6; // degrees, handles up while it is pushed
-
-  document.querySelectorAll<SVGGElement>('g.barrow').forEach((barrow) => {
-    const svg = barrow.ownerSVGElement!;
-    const trail = svg.querySelector<SVGPathElement>('.barrow-trail')!;
-    const wheel = barrow.querySelector<SVGGElement>('.barrow-wheel')!;
-    const b: Barrow = JSON.parse(barrow.dataset.barrow!);
-    const home = b.x + b.wheelX;
-    // Where the bottom of the wheel touches the ground at x.
-    const groundAt = (x: number) => {
-      const i = Math.max(
-        0,
-        Math.min((x - b.from) / b.step, b.ground.length - 2),
-      );
-      const k = Math.floor(i);
-      return b.ground[k] + (b.ground[k + 1] - b.ground[k]) * (i - k);
-    };
-    const place = (x: number, tip: number, rolled: number) => {
-      const y = groundAt(x);
-      const slope =
-        (Math.atan2(groundAt(x + 4) - groundAt(x - 4), 8) * 180) / Math.PI;
-      const bob = tip ? Math.sin(rolled / 11) * 0.8 : 0;
-      const contactY = b.wheelY + b.wheelR;
-      barrow.setAttribute(
-        'transform',
-        `translate(${x} ${y + bob}) rotate(${slope + tip}) translate(${-b.wheelX} ${-contactY})`,
-      );
-      wheel.setAttribute(
-        'transform',
-        `rotate(${(-rolled / b.wheelR) * (180 / Math.PI)} ${b.wheelX} ${b.wheelY})`,
-      );
-      return y;
-    };
-    // The drawing's x at the left and right edges of the screen.
-    const edges = () => {
-      const m = svg.getScreenCTM()!.inverse();
-      const hero = svg.parentElement!.getBoundingClientRect();
-      const at = (clientX: number) =>
-        new DOMPoint(clientX, 0).matrixTransform(m).x;
-      return [at(Math.max(hero.left, 0)), Math.min(at(hero.right), 1440)];
-    };
-
-    let busy = false;
-    barrow.addEventListener('pointerenter', () => {
-      if (busy || matchMedia('(prefers-reduced-motion: reduce)').matches)
-        return;
-      busy = true;
-      const [left, right] = edges();
-      const outTo = left - 180; // past the edge, handles and all
-      const inFrom = right + 20; // just off the right edge, wheel first
-      const out = home - outTo;
-      const back = inFrom - home;
-      const tOut = (out / SPEED) * 1.3;
-      const tBack = (back / SPEED) * 1.6;
-      const easeIn = (p: number) => 1 - Math.cos((p * Math.PI) / 2);
-      const easeOut = (p: number) => Math.sin((p * Math.PI) / 2);
-      let track = '';
-      let returning = false;
-      trail.style.transition = 'none';
-      trail.style.opacity = '1';
-      const start = performance.now();
-      const frame = (now: number) => {
-        const t = (now - start) / 1000;
-        let x: number;
-        let rolled: number;
-        let tip: number;
-        if (t < tOut) {
-          const p = t / tOut;
-          x = home - out * easeIn(p);
-          rolled = home - x;
-          tip = TIP * Math.min(1, t / 0.3);
-          if (!track) track = `M${home} ${groundAt(home)}`;
-        } else {
-          const p = Math.min(1, (t - tOut) / tBack);
-          x = inFrom - back * easeOut(p);
-          rolled = out + (inFrom - x);
-          tip = TIP * Math.min(1, (tBack - (t - tOut)) / 0.3);
-          if (!returning) {
-            // finish the track out to the edge, even if frames were skipped
-            returning = true;
-            if (!track) track = `M${home} ${groundAt(home)}`;
-            track += `L${outTo} ${groundAt(outTo)}M${inFrom} ${groundAt(inFrom)}`;
-          }
-        }
-        const y = place(x, Math.max(tip, TIP), rolled);
-        track += `L${x.toFixed(1)} ${y.toFixed(1)}`;
-        trail.setAttribute('d', track);
-        if (t < tOut + tBack) {
-          requestAnimationFrame(frame);
-          return;
-        }
-        place(home, 0, 0);
-        barrow.setAttribute('transform', `translate(${b.x} ${b.y})`);
-        trail.style.transition = 'opacity 1.5s ease 1.5s';
-        trail.style.opacity = '0';
-        setTimeout(() => {
-          trail.removeAttribute('d');
-          busy = false;
-        }, 3000);
-      };
-      requestAnimationFrame(frame);
-    });
-  });
-</script>
