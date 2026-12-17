@@ -549,11 +549,7 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
           </div>
           {tallyEmbed ? (
             <div class="contact-form">
-              <iframe
-                data-tally-src={tallyEmbed}
-                loading="lazy"
-                title="Garden enquiry form"
-              />
+              <iframe src={tallyEmbed} title="Garden enquiry form" />
               <noscript>
                 <a href={`https://tally.so/r/${tallyFormId}`}>
                   Open the enquiry form
@@ -588,7 +584,6 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
         is:inline
         src="https://tally.so/widgets/embed.js"
         onload="Tally.loadEmbeds()"
-        onerror="document.querySelectorAll('iframe[data-tally-src]:not([src])').forEach((f) => (f.src = f.dataset.tallySrc))"
         async
       />
     )}
