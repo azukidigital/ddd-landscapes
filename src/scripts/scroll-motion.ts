@@ -268,7 +268,7 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     stagger: 0.12,
     ease: 'power1.out',
     scrollTrigger: {
-      trigger: '.services',
+      trigger: '.intro',
       start: 'top 94%',
       end: 'top 28%',
       scrub,

@@ -8,9 +8,12 @@
   /* Mixes of the palette */
   --walnut-dark: #2e1c03; /* walnut, 60% towards black */
   --paper: #fcfdf0; /* lime, 85% towards white */
-  --muted: #5e4321; /* walnut, softened: 7.8:1 on lime */
+  --muted: #5e4321; /* walnut, softened: 9.6:1 on paper */
   --olive-pale: #aeb490; /* olive, 40% towards paper */
-  --on-walnut: #e9e4c4; /* body text on walnut: 9.6:1 */
+  --moss: #4a5030; /* olive, 40% towards black: the dark sections */
+  --moss-dark: #313520; /* olive, 60% towards black */
+  --terracotta-deep: #b25234; /* terracotta, 15% towards black: 4.9:1 under paper text */
+  --on-dark: #e9e4c4; /* body text on moss: 6.7:1 */
   /* Corner radii: each one φ times the one before, like the logo */
   --radius-s: 10px; /* buttons */
   --radius-m: 16px; /* cards */
@@ -18,10 +21,13 @@
   /* The outlined, sticker look: same line as the illustrations */
   --line: 3px solid var(--walnut);
   --lift: 0 5px 0 var(--walnut);
+  --card-shadow: 4px 4px 0 var(--walnut);
+  /* Type: a warm serif for headings, a soft sans for everything else */
+  --font-display: Fraunces, Georgia, serif;
 
   font-family: Nunito, sans-serif;
   color: var(--walnut);
-  background: var(--lime);
+  background: var(--paper);
   font-synthesis: none;
   scroll-behavior: smooth;
 }
@@ -30,7 +36,7 @@
   @supports (scrollbar-width: thin) and (scrollbar-color: auto) {
     :root {
       scrollbar-width: thin;
-      scrollbar-color: var(--olive) var(--lime);
+      scrollbar-color: var(--olive) var(--paper);
     }
   }
 
@@ -41,7 +47,7 @@
     }
 
     :root::-webkit-scrollbar-track {
-      background: var(--lime);
+      background: var(--paper);
     }
 
     :root::-webkit-scrollbar-thumb {
@@ -91,10 +97,11 @@ a:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  font-size: 32px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
   line-height: 0.78;
-  letter-spacing: -1px;
+  letter-spacing: -0.02em;
 }
 .logo-mark {
   height: 36px;
@@ -103,16 +110,16 @@ a:focus-visible {
 }
 .logo-small {
   display: block;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  font-weight: 800;
-  margin-top: 5px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-top: 6px;
 }
 .header nav {
   display: flex;
   gap: 36px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .header nav a:hover,
 .text-link:hover {
@@ -128,7 +135,7 @@ a:focus-visible {
   background: var(--paper);
   box-shadow: 0 3px 0 var(--walnut);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
   transition:
     transform 0.15s,
     box-shadow 0.15s;
@@ -148,20 +155,23 @@ p {
 h1,
 h2,
 h3 {
-  font-weight: 900;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
-h1 em,
+/* The two-colour heading is kept for the hero alone */
+h1 em {
+  color: var(--terracotta);
+}
 h2 em {
   font-style: normal;
-  color: var(--terracotta);
 }
 .eyebrow {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .eyebrow-mark {
   height: 18px;
@@ -173,7 +183,7 @@ h2 em {
   align-items: center;
   gap: 10px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   border-bottom: 3px solid var(--terracotta);
   padding-bottom: 4px;
   transition: color 0.15s;
@@ -190,7 +200,7 @@ h2 em {
   border: var(--line);
   border-radius: var(--radius-s);
   box-shadow: var(--lift);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
   transition:
     transform 0.15s,
@@ -208,16 +218,10 @@ h2 em {
   background: var(--lime);
   color: var(--walnut);
 }
-.button-dark {
-  background: var(--walnut);
-  color: var(--lime);
-  box-shadow: 0 5px 0 var(--walnut-dark);
-}
-.button-dark:hover {
-  box-shadow: 0 7px 0 var(--walnut-dark);
-}
-.button-dark:active {
-  box-shadow: 0 1px 0 var(--walnut-dark);
+/* The main call to action: terracotta, deep enough for paper text */
+.button-primary {
+  background: var(--terracotta-deep);
+  color: var(--paper);
 }
 
 /* Hero: the text sits over the illustration, which fills the section */
@@ -266,31 +270,27 @@ h1 {
   margin-top: 34px;
 }
 
-/* Sections alternate soil (walnut) and lime, with a mud edge below each
-   soil section and a grass edge above it */
+/* Sections alternate dark (moss) and light (paper), with a clumpy edge
+   below each dark section and a grass edge above it */
 .section {
   padding: 100px 0;
 }
-.section-soil {
+.section-dark {
   position: relative;
-  background: var(--walnut);
+  background: var(--moss);
   color: var(--paper);
 }
-.section-soil h2 em,
-.section-soil .eyebrow-mark {
+.section-dark .eyebrow-mark {
   color: var(--lime);
 }
-.section-soil p,
-.section-soil .section-heading > p {
-  color: var(--on-walnut);
+.section-dark p,
+.section-dark .section-heading > p {
+  color: var(--on-dark);
 }
-.intro {
-  position: relative;
-  margin-top: -2px; /* cover the seam under the hero's walnut hill */
+/* The first section carries on from the hero's front hill */
+.hero + .section {
+  margin-top: -2px; /* cover the seam under the hill */
   padding-top: 40px;
-}
-.intro-name-highlight {
-  color: var(--terracotta);
 }
 .section h2 {
   font-size: clamp(40px, 4.4vw, 60px);
@@ -304,21 +304,17 @@ h1 {
   align-items: center;
   gap: 80px;
 }
-.team-photo-placeholder,
-.work-photo-placeholder {
+.team-photo-placeholder {
   display: grid;
   place-content: center;
-  border: 2px dashed var(--olive-pale);
-  color: var(--on-walnut);
-}
-.team-photo-placeholder {
   justify-items: center;
   gap: 10px;
   aspect-ratio: 4 / 3.4; /* the same shape as the Where we work photo */
+  border: 2px dashed var(--olive);
   border-radius: var(--radius-l);
-  background: var(--walnut-dark);
-  font-weight: 800;
-  rotate: 2deg;
+  background: var(--paper);
+  color: var(--muted);
+  font-weight: 700;
 }
 .intro-copy {
   max-width: 500px;
@@ -328,15 +324,13 @@ h1 {
 .contact p {
   font-size: 18px;
   line-height: 1.75;
-}
-.contact p {
   color: var(--muted);
 }
 .intro-copy p:first-child {
   margin-bottom: 18px;
-  color: var(--paper);
-  font-size: 22px;
-  font-weight: 800;
+  color: var(--walnut);
+  font-size: 21px;
+  font-weight: 600;
   line-height: 1.5;
 }
 /* Section edges */
@@ -351,12 +345,11 @@ h1 {
   margin-bottom: -1px;
 }
 .edge-mud {
-  height: 100px;
-  margin-top: -1px;
+  height: 118px;
 }
-/* The boot trail sits over the services content, from the top of the
-   section down onto the third card. */
-.services .container {
+/* The boot trail sits over the about content, from the top of the
+   section down onto the team photo. */
+.intro .container {
   position: relative;
 }
 .boot-trail {
@@ -369,46 +362,27 @@ h1 {
   overflow: visible; /* the first prints come out of the soil above */
   pointer-events: none;
 }
-/* Worms in the soil sections, tucked into the empty corners */
+/* Worms live in the soil strip along the top of each mud edge */
+/* Pulled up by the soil's RISE in MudEdge, plus 1px to cover the seam */
+.edge-mud-wrap {
+  position: relative;
+  margin-top: -19px;
+}
 .worm {
   position: absolute;
-  width: 84px;
+  top: 16px; /* the middle of the soil strip */
+  width: 72px;
   height: auto;
 }
-.worm-intro-a {
-  left: 6%;
-  bottom: 40px;
+.worm-mud-left {
+  left: 7%;
 }
-.worm-intro-b {
-  right: 4%;
-  bottom: 28px;
-  width: 64px;
-}
-.worm-local {
+.worm-mud-right {
   right: 6%;
-  bottom: 50px;
-}
-.worm-work {
-  left: 5%;
-  top: 40px;
-  width: 70px;
 }
 @media (max-width: 750px) {
-  .worm-intro-a {
-    left: auto;
-    right: 20px;
-    bottom: 24px;
-  }
-  .worm-intro-b {
-    display: none;
-  }
-  .worm-local {
-    bottom: 20px;
-  }
-  .worm-work {
-    left: auto;
-    right: 20px;
-    top: 24px;
+  .worm {
+    width: 60px;
   }
 }
 /* A mirrored copy, so the two soil edges don't look the same */
@@ -436,7 +410,6 @@ h1 {
   color: var(--muted);
 }
 .service-grid {
-  position: relative; /* for the bee */
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
@@ -452,7 +425,7 @@ h1 {
   color: var(--walnut);
   border: var(--line);
   border-radius: var(--radius-m);
-  box-shadow: 8px 8px 0 var(--terracotta);
+  box-shadow: var(--card-shadow);
   padding: 30px;
   min-height: 300px;
   display: flex;
@@ -460,12 +433,7 @@ h1 {
   translate: 0 var(--card-rise);
   transition: transform 0.2s;
 }
-.service-card-slot:nth-child(2) .service-card {
-  box-shadow: 8px 8px 0 var(--olive);
-}
-/* A bee buzzing above the third card. It belongs to the grid, not the card,
-   so it stays put while the card rises and tilts. On phones, where the cards
-   stack, it sits at the top right of the section instead. */
+/* A bee buzzing above the team photo */
 .bee {
   position: absolute;
   height: auto;
@@ -476,19 +444,13 @@ h1 {
 .bee-body {
   pointer-events: auto;
 }
-.card-bee {
-  top: -190px;
-  right: 30px;
+.about-bee {
+  top: -84px;
+  right: 20px;
   width: 130px;
 }
-.section-bee {
-  display: none;
-  top: -58px;
-  right: 0;
-  width: 110px;
-}
 .service-card:hover {
-  transform: translateY(-4px) rotate(-1deg);
+  transform: translateY(-4px);
 }
 .card-top {
   display: flex;
@@ -510,7 +472,7 @@ h1 {
 }
 .card-top span {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .service-card h3 {
   font-size: 26px;
@@ -528,16 +490,58 @@ h1 {
   align-items: center;
   gap: 10px;
   font-size: 16px;
-  font-weight: 800;
+  font-weight: 700;
   margin-top: auto;
   padding-top: 18px;
 }
 .services-motto {
   margin: 64px 0 0;
   text-align: center;
-  font-size: 22px;
-  font-weight: 900;
-  color: var(--walnut);
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-style: italic;
+  font-weight: 500;
+}
+.services .services-motto {
+  color: var(--paper);
+}
+
+/* Trust strip: plain facts, at the top of the first section */
+.trust-strip {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 72px;
+  padding: 0 0 28px;
+  list-style: none;
+  border-bottom: 1px solid rgb(233 228 196 / 0.25);
+}
+.trust-strip li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--paper);
+}
+.trust-strip li:first-child {
+  padding-left: 0;
+}
+.trust-strip li + li {
+  border-left: 1px solid rgb(233 228 196 / 0.25);
+}
+.trust-strip svg {
+  flex-shrink: 0;
+  color: var(--lime);
+}
+.trust-strip a {
+  text-decoration: underline;
+  text-decoration-color: rgb(233 228 196 / 0.5);
+  text-underline-offset: 3px;
+}
+.trust-strip a:hover {
+  color: var(--lime);
 }
 
 /* Where we work */
@@ -551,18 +555,19 @@ h1 {
   gap: 80px;
 }
 .local-frame {
-  transform: rotate(-2deg);
   border: var(--line);
   border-radius: var(--radius-l);
-  box-shadow: 10px 10px 0 var(--terracotta);
+  box-shadow: var(--card-shadow);
   border-color: var(--paper);
   overflow: hidden;
   background: var(--olive);
 }
 .local-image {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3.4;
-  background: url('https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&w=1200&q=85')
-    center/cover;
+  object-fit: cover;
 }
 .local-content p {
   max-width: 450px;
@@ -577,7 +582,7 @@ h1 {
   display: grid;
   gap: 14px;
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .local-content li {
   display: flex;
@@ -593,8 +598,7 @@ h1 {
   stroke-width: 3;
 }
 
-/* Reviews: paper cards like the service cards, each stuck on at a slight
-   angle with its own coloured edge */
+/* Reviews: paper cards like the service cards */
 .reviews {
   padding-top: 70px; /* the mud edge above already gives it room */
 }
@@ -622,8 +626,8 @@ h1 {
   grid-auto-columns: calc((100% - 2 * var(--review-gap)) / 3);
   gap: var(--review-gap);
   overflow-x: auto;
-  /* room for the tilt, hover lift and coloured edge, which the scroll
-     area would otherwise clip */
+  /* room for the hover lift and shadow, which the scroll area would
+     otherwise clip */
   padding: 14px 16px 22px 8px;
   margin: -14px -16px 0 -8px;
   scroll-padding-left: 8px;
@@ -644,9 +648,6 @@ h1 {
   }
 }
 .review-card {
-  --review-edge: var(--terracotta);
-  --review-tilt: -1deg;
-
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -657,24 +658,12 @@ h1 {
   border-radius: var(--radius-m);
   background: var(--paper);
   color: var(--walnut);
-  box-shadow: 8px 8px 0 var(--review-edge);
-  rotate: var(--review-tilt);
+  box-shadow: var(--card-shadow);
   scroll-snap-align: start;
-  transition:
-    transform 0.2s,
-    rotate 0.2s;
-}
-.review-card:nth-child(3n + 2) {
-  --review-edge: var(--olive);
-  --review-tilt: 0.8deg;
-}
-.review-card:nth-child(3n) {
-  --review-edge: var(--walnut);
-  --review-tilt: -0.4deg;
+  transition: transform 0.2s;
 }
 .review-card:hover {
   transform: translateY(-4px);
-  rotate: 0deg;
 }
 .review-card-top {
   display: flex;
@@ -692,15 +681,10 @@ h1 {
   border-radius: 50%;
   background: var(--terracotta);
   color: var(--paper);
-  rotate: -8deg;
-  transition: rotate 0.3s;
 }
 /* Lucide's quote is a closing mark: turned round, it opens the quote */
 .review-quote-mark svg {
   rotate: 180deg;
-}
-.review-card:hover .review-quote-mark {
-  rotate: 6deg;
 }
 .review-stamp {
   display: inline-flex;
@@ -711,22 +695,26 @@ h1 {
   border-radius: 999px;
   background: var(--lime);
   font-size: 14px;
-  font-weight: 900;
-  rotate: 3deg;
+  font-weight: 700;
 }
 .review-stamp svg {
+  flex-shrink: 0;
   color: var(--terracotta);
   fill: var(--terracotta);
+  /* Nunito's line box sits a little below its capitals: lift the icon so it
+     centres on the letters rather than the box */
+  translate: 0 -1px;
 }
 .review-card blockquote {
   margin: 0;
 }
 .review-card blockquote p {
   margin: 0;
+  font-family: var(--font-display);
   font-size: 24px;
-  font-weight: 900;
+  font-style: italic;
+  font-weight: 500;
   line-height: 1.3;
-  letter-spacing: -0.01em;
 }
 .review-card blockquote p::first-letter {
   text-transform: uppercase;
@@ -739,7 +727,7 @@ h1 {
   padding-top: 16px;
   border-top: 2px dashed var(--olive-pale);
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .review-work {
   display: inline-flex;
@@ -771,21 +759,26 @@ h1 {
 /* Recent work */
 .work-gallery {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 28px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px 28px;
 }
 .work-gallery figure {
   margin: 0;
 }
-.work-photo-placeholder {
-  aspect-ratio: 16 / 10;
-  border-radius: var(--radius-l);
-  background: var(--walnut-dark);
+.work-gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border: 3px solid var(--paper);
+  border-radius: var(--radius-m);
+  box-shadow: var(--card-shadow);
 }
 .work-gallery figcaption {
-  margin-top: 12px;
-  font-size: 17px;
-  font-weight: 800;
+  margin-top: 14px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 /* Contact */
@@ -793,6 +786,36 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 80px;
+}
+.contact-inner:has(.contact-form) {
+  align-items: start;
+}
+.contact-inner > :first-child {
+  flex: 1 1 0;
+}
+.contact-form {
+  flex: 1 1 0;
+  padding: 28px 30px 18px;
+  border: var(--line);
+  border-radius: var(--radius-m);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+.contact-form iframe {
+  display: block;
+  width: 100%;
+  min-height: 420px;
+  border: 0;
+}
+.contact-email {
+  margin-top: 26px;
+  font-size: 16px;
+}
+.contact-email a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .contact p {
   max-width: 510px;
@@ -859,6 +882,23 @@ footer {
     grid-template-columns: 1fr;
     gap: 50px;
   }
+  .trust-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 22px;
+  }
+  .trust-strip li:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .contact-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 44px;
+  }
+  .contact-inner:has(.contact-form) {
+    align-items: stretch;
+  }
   .hero {
     padding-bottom: 300px;
   }
@@ -912,14 +952,27 @@ footer {
   .review-controls {
     margin-top: 18px;
   }
+  .trust-strip {
+    grid-template-columns: 1fr;
+    row-gap: 14px;
+    margin-bottom: 56px;
+  }
+  .trust-strip li,
+  .trust-strip li + li {
+    padding-left: 0;
+    border-left: 0;
+  }
   .review-track {
     --review-gap: 20px;
 
     grid-auto-columns: 100%;
   }
   .work-gallery {
-    grid-template-columns: 1fr;
-    gap: 22px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+  .work-gallery figcaption {
+    font-size: 14px;
   }
   .review-card blockquote p {
     font-size: 22px;
@@ -930,11 +983,10 @@ footer {
   .service-card {
     min-height: 0;
   }
-  .card-bee {
-    display: none;
-  }
-  .section-bee {
-    display: block;
+  .about-bee {
+    top: -58px;
+    right: 0;
+    width: 110px;
   }
   .contact-flower {
     display: none;
@@ -951,15 +1003,18 @@ footer {
   }
 }
 
-/* On walnut, buttons use a darker edge so it still shows */
-.section-soil .button {
+/* On moss, cards use a darker edge so it still shows */
+.section-dark {
+  --card-shadow: 4px 4px 0 var(--moss-dark);
+}
+.section-dark .button {
   border-color: var(--walnut-dark);
   box-shadow: 0 5px 0 var(--walnut-dark);
 }
-.section-soil .button:hover {
+.section-dark .button:hover {
   box-shadow: 0 7px 0 var(--walnut-dark);
 }
-.section-soil .button:active {
+.section-dark .button:active {
   box-shadow: 0 1px 0 var(--walnut-dark);
 }
 
@@ -973,7 +1028,6 @@ footer {
   .service-card,
   .service-icon-art,
   .review-card,
-  .review-quote-mark,
   .text-link {
     transition: none;
   }

@@ -1,7 +1,7 @@
 ---
 // The hero illustration, drawn behind the hero text. Hills run the full
 // width and bleed off both sides; only their tops are outlined. The front
-// hill is walnut, so it runs straight into the walnut section below. The
+// hill is moss, so it runs straight into the moss section below. The
 // garden sits on the right, clear of the text, and the fence runs off the
 // right-hand edge.
 
@@ -327,7 +327,7 @@ const barrowData = JSON.stringify({
       fill="var(--walnut)"
       stroke="none"
     ></circle>
-    <path d="M-24-2Q-22 16 0 16Q22 16 24-2Z" fill="var(--on-walnut)"></path>
+    <path d="M-24-2Q-22 16 0 16Q22 16 24-2Z" fill="var(--on-dark)"></path>
     <path
       d="M-20 4L-8 0M-14 10L4 4M-2 14L14 6M8 12L20 4M-18 0L-4 8M0 0L14 10"
       fill="none"
@@ -442,8 +442,8 @@ const barrowData = JSON.stringify({
     </g>
   </g>
 
-  <!-- front hill: the start of the walnut section below -->
-  <path d={fill(front)} fill="var(--walnut)" stroke="none"></path>
+  <!-- front hill: the start of the moss section below -->
+  <path d={fill(front)} fill="var(--moss)" stroke="none"></path>
   <path
     d={frontTufts.join('')}
     fill="none"

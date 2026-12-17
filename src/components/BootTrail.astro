@@ -1,6 +1,6 @@
 ---
-// Muddy boot prints walking out of the soil above and across the services
-// section, ending on the third card. Sits over the content; the prints fade
+// Muddy boot prints walking out of the soil above and across the about
+// section, ending on the team photo. Sits over the content; the prints fade
 // as the mud wears off.
 
 // A work-boot print facing right, centred on 0,0, about 80 long: a
@@ -32,12 +32,12 @@ const TREAD = [
 
 // The trail, in the container's coordinates (1200 wide; y = 0 is the top
 // of the section). It comes out of the soil heading right, then curves
-// down past the heading and onto the top of the third card.
+// down past the heading and onto the top of the team photo.
 const P = [
   [370, 4],
   [780, -10],
-  [940, 150],
-  [960, 420],
+  [930, 110],
+  [950, 300],
 ];
 const at = (t: number, k: 0 | 1) =>
   (1 - t) ** 3 * P[0][k] +
@@ -54,7 +54,7 @@ const lengths = samples.reduce<number[]>((acc, t, i) => {
   ];
 }, []);
 const total = lengths[lengths.length - 1];
-const STEPS = 10;
+const STEPS = 8;
 const steps = Array.from({ length: STEPS }, (_, i) => {
   const target = (total * (i + 0.5)) / STEPS;
   const j = lengths.findIndex((l) => l >= target);

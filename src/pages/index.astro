@@ -1,5 +1,6 @@
 ---
 import {
+  Award,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -10,6 +11,8 @@ import {
   Quote,
   Star,
   ThumbsUp,
+  Users,
+  BadgeCheck,
 } from '@lucide/astro';
 import Bee from '../components/Bee.astro';
 import BootTrail from '../components/BootTrail.astro';
@@ -21,6 +24,14 @@ import LogoMark from '../components/LogoMark.astro';
 import MudEdge from '../components/MudEdge.astro';
 import ServiceIcon from '../components/ServiceIcon.astro';
 import Worm from '../components/Worm.astro';
+import { Image } from 'astro:assets';
+import curvedSteps from '../assets/work/curved-steps.jpg';
+import decking from '../assets/work/decking.jpg';
+import fence from '../assets/work/fence.jpg';
+import newLawn from '../assets/work/new-lawn.jpg';
+import patioAndGardenRoom from '../assets/work/patio-and-garden-room.jpg';
+import patioAndLawn from '../assets/work/patio-and-lawn.jpg';
+import patioAndTurf from '../assets/work/patio-and-turf.jpg';
 import '../styles/global.css';
 
 const services = [
@@ -94,6 +105,40 @@ const reviews = [
   },
 ] as const;
 
+// Project photos, from DDD Landscapes' Nextdoor pages
+const recentWork = [
+  {
+    src: patioAndTurf,
+    caption: 'Patio and new lawn',
+    alt: 'A long grey-slab patio with benches, leading to a new lawn between fences',
+  },
+  {
+    src: curvedSteps,
+    caption: 'Curved steps and patio',
+    alt: 'Curved stone steps up from a patio, between low brick walls',
+  },
+  {
+    src: fence,
+    caption: 'Fencing with trellis top',
+    alt: 'A new close-board fence topped with curved trellis',
+  },
+  {
+    src: decking,
+    caption: 'Decking',
+    alt: 'Dark decking outside a garden room, with a painted fence behind',
+  },
+  {
+    src: patioAndGardenRoom,
+    caption: 'Patio and lawn',
+    alt: 'A wide pale patio and lawn leading up to a garden room',
+  },
+  {
+    src: newLawn,
+    caption: 'Turfing and gravel borders',
+    alt: 'A freshly laid lawn with gravel borders edged in brick',
+  },
+];
+
 const site = Astro.site;
 const enquiryEmail =
   import.meta.env.PUBLIC_ENQUIRY_EMAIL?.trim() || 'dancingdave60@gmail.com';
@@ -104,6 +149,12 @@ const enquiryBody = [
   'A little about the job:',
   'Your name:',
 ].join('\r\n\r\n');
+// The Tally form's id (tally.so/r/<id>). Until one is set, the contact
+// section offers the email link instead.
+const tallyFormId = import.meta.env.PUBLIC_TALLY_FORM_ID?.trim();
+const tallyEmbed =
+  tallyFormId &&
+  `https://tally.so/embed/${tallyFormId}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
 const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiryBody)}`;
 ---
 
@@ -116,14 +167,14 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
       name="description"
       content="Family-run garden maintenance, fencing and landscaping in Cambridge and the surrounding villages. Ask DDD Landscapes for a free quote."
     />
-    <meta name="theme-color" content="#ecf39e" />
+    <meta name="theme-color" content="#fcfdf0" />
     <title>DDD Landscapes | Gardening & landscaping in Cambridge</title>
     {site && <link rel="canonical" href={new URL(Astro.url.pathname, site)} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Nunito:wght@400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -162,7 +213,7 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
               one-off tidy-ups and regular visits to bigger garden projects.
             </p>
             <div class="hero-actions">
-              <a class="button button-dark" href="#contact">
+              <a class="button button-primary" href="#contact">
                 Let’s talk about your garden <ArrowRight size={18} />
               </a>
               <a class="text-link" href="#services">
@@ -172,54 +223,38 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
           </div>
         </div>
       </section>
-      <section class="intro section section-soil" id="about">
-        <Worm class="worm-intro-a" />
-        <Worm class="worm-intro-b" flip />
-        <div class="container intro-grid">
-          <div data-scroll-rise>
-            <div class="eyebrow">
-              <LogoMark id="label-mark-1" class="eyebrow-mark" /> Hello, we’re
-              DDD Landscapes
-            </div>
-            <h2>
-              Meet <span class="intro-name-highlight">Dave</span>
-              <br />
-              and <em>Michela.</em>
-            </h2>
-            <div class="intro-copy">
-              <p>
-                We’re a husband-and-wife team based in Burwell. Dave started DDD
-                Landscapes in 2019 after years of gardening and landscaping
-                alongside his day job. DDD stands for Dynamic Digger Dave!
-              </p>
-              <p>
-                Dave’s the one you’ll see in the garden, and Michela keeps the
-                business running behind the scenes. Most of our work comes from
-                customers recommending us to friends and neighbours.
-              </p>
-            </div>
-          </div>
-          <div class="team-photo-placeholder">
-            <Camera size={28} aria-hidden="true" />
-            <span>Team photo coming soon</span>
-          </div>
-        </div>
-      </section>
-      <MudEdge />
-      <section class="services section" id="services">
+      <section class="services section section-dark" id="services">
         <div class="container">
-          <BootTrail />
-          <Bee id="bee-section" class="section-bee" />
+          <ul class="trust-strip" aria-label="Why choose us">
+            <li>
+              <Users size={22} aria-hidden="true" /> Family-run since 2019
+            </li>
+            <li>
+              <Star size={22} aria-hidden="true" />
+              <a href={reviewSources.Checkatrade}>
+                10/10 reviews on Checkatrade
+              </a>
+            </li>
+            <li>
+              <Award size={22} aria-hidden="true" />
+              <a href="https://nextdoor.co.uk/pages/did-landscapes-and-gardens-cambournecambridge-england/">
+                2023 Nextdoor Neighbourhood Favourite
+              </a>
+            </li>
+            <li>
+              <BadgeCheck size={22} aria-hidden="true" /> Free quotes
+            </li>
+          </ul>
           <div class="section-heading" data-scroll-rise>
             <div>
               <div class="eyebrow">
-                <LogoMark id="label-mark-2" class="eyebrow-mark" /> How we can
+                <LogoMark id="label-mark-1" class="eyebrow-mark" /> How we can
                 help
               </div>
               <h2>
                 For gardens of
                 <br />
-                <em>all shapes and sizes.</em>
+                all shapes and sizes.
               </h2>
             </div>
           </div>
@@ -242,21 +277,58 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
                 </article>
               </div>
             ))}
-            <Bee id="bee-cards" class="card-bee" />
           </div>
           <p class="services-motto">Down to earth, from the ground up.</p>
         </div>
       </section>
+      <MudEdge>
+        <Worm class="worm-mud-left" />
+        <Worm class="worm-mud-right" flip />
+      </MudEdge>
+      <section class="intro section" id="about">
+        <div class="container intro-grid">
+          <BootTrail />
+          <Bee id="bee-about" class="about-bee" />
+          <div data-scroll-rise>
+            <div class="eyebrow">
+              <LogoMark id="label-mark-2" class="eyebrow-mark" /> Hello, we’re
+              DDD Landscapes
+            </div>
+            <h2>
+              Meet Dave
+              <br />
+              and Michela.
+            </h2>
+            <div class="intro-copy">
+              <p>
+                We’re a husband-and-wife team based in Burwell. Dave started DDD
+                Landscapes in 2019 after years of gardening and landscaping
+                alongside his day job. DDD stands for Dynamic Digger Dave!
+              </p>
+              <p>
+                Dave’s the one you’ll see in the garden, and Michela keeps the
+                business running behind the scenes. Most of our work comes from
+                customers recommending us to friends and neighbours.
+              </p>
+            </div>
+          </div>
+          <div class="team-photo-placeholder">
+            <Camera size={28} aria-hidden="true" />
+            <span>Team photo coming soon</span>
+          </div>
+        </div>
+      </section>
       <GrassEdge />
-      <section class="local section section-soil" id="area">
-        <Worm class="worm-local" />
+      <section class="local section section-dark" id="area">
         <div class="container local-grid">
           <div class="local-frame">
-            <div
+            <Image
               class="local-image"
-              role="img"
-              aria-label="A green garden filled with plants"
-            ></div>
+              src={patioAndLawn}
+              alt="A grey-slab patio and lawn, finished by DDD Landscapes, with benches along a fence"
+              widths={[600, 900, 1200]}
+              sizes="(max-width: 900px) 100vw, 600px"
+            />
           </div>
           <div class="local-content" data-scroll-rise>
             <div class="eyebrow">
@@ -265,7 +337,7 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
             <h2>
               Local work.
               <br />
-              <em>Personal touch.</em>
+              Personal touch.
             </h2>
             <p>
               We’re based in Burwell and work in Cambridge and the surrounding
@@ -295,7 +367,9 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
           </div>
         </div>
       </section>
-      <MudEdge flip />
+      <MudEdge flip>
+        <Worm class="worm-mud-right" />
+      </MudEdge>
       <section
         class="reviews section"
         id="reviews"
@@ -310,7 +384,7 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
               <h2 id="reviews-heading">
                 What our
                 <br />
-                <em>customers say.</em>
+                customers say.
               </h2>
             </div>
             <div class="review-controls" data-review-controls hidden>
@@ -391,11 +465,10 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
       </section>
       <GrassEdge />
       <section
-        class="recent-work section section-soil"
+        class="recent-work section section-dark"
         id="work"
         aria-labelledby="recent-work-heading"
       >
-        <Worm class="worm-work" flip />
         <div class="container">
           <div class="section-heading" data-scroll-rise>
             <div>
@@ -406,28 +479,32 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
               <h2 id="recent-work-heading">
                 Fresh from
                 <br />
-                <em>the garden.</em>
+                the garden.
               </h2>
             </div>
-            <p>Project photos are coming soon.</p>
+            <a class="text-link" href={reviewSources.Nextdoor}>
+              More photos on Nextdoor{' '}
+              <ArrowRight size={17} aria-hidden="true" />
+            </a>
           </div>
           <div class="work-gallery">
-            <figure>
-              <div class="work-photo-placeholder" aria-hidden="true">
-                <Camera size={28} />
-              </div>
-              <figcaption>Patio and flower beds</figcaption>
-            </figure>
-            <figure>
-              <div class="work-photo-placeholder" aria-hidden="true">
-                <Camera size={28} />
-              </div>
-              <figcaption>Lawn turfing</figcaption>
-            </figure>
+            {recentWork.map(({ src, caption, alt }) => (
+              <figure>
+                <Image
+                  src={src}
+                  alt={alt}
+                  widths={[400, 600, 800]}
+                  sizes="(max-width: 750px) 50vw, 380px"
+                />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
-      <MudEdge seed={5113} />
+      <MudEdge seed={5113}>
+        <Worm class="worm-mud-left" flip />
+      </MudEdge>
       <section class="contact section" id="contact">
         <div class="container contact-inner">
           <div data-scroll-rise>
@@ -438,23 +515,56 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
             <h2>
               Tell us about
               <br />
-              <em>your garden.</em>
+              your garden.
             </h2>
-            <p>
-              Email us for a free quote. Tell us your town or postcode and a
-              little about the work you’d like done. Photos are welcome. Michela
-              will get back to you and can arrange a visit from Dave.
-            </p>
-            <div class="contact-actions">
-              <a class="button button-dark" href={enquiryLink}>
-                <Mail size={17} /> Email your enquiry
-              </a>
-              <span>{enquiryEmail}</span>
+            {tallyEmbed ? (
+              <>
+                <p>
+                  Fill in the form for a free quote. Tell us your town or
+                  postcode and a little about the work you’d like done. Michela
+                  will get back to you and can arrange a visit from Dave.
+                </p>
+                <p class="contact-email">
+                  Prefer email? Write to{' '}
+                  <a href={enquiryLink}>{enquiryEmail}</a>, and feel free to
+                  attach photos.
+                </p>
+              </>
+            ) : (
+              <>
+                <p>
+                  Email us for a free quote. Tell us your town or postcode and a
+                  little about the work you’d like done. Photos are welcome.
+                  Michela will get back to you and can arrange a visit from
+                  Dave.
+                </p>
+                <div class="contact-actions">
+                  <a class="button button-primary" href={enquiryLink}>
+                    <Mail size={17} /> Email your enquiry
+                  </a>
+                  <span>{enquiryEmail}</span>
+                </div>
+              </>
+            )}
+          </div>
+          {tallyEmbed ? (
+            <div class="contact-form">
+              <iframe
+                data-tally-src={tallyEmbed}
+                loading="lazy"
+                title="Garden enquiry form"
+              />
+              <noscript>
+                <a href={`https://tally.so/r/${tallyFormId}`}>
+                  Open the enquiry form
+                </a>
+              </noscript>
             </div>
-          </div>
-          <div class="contact-flower" aria-hidden="true">
-            <Flower2 stroke-width={0.7} />
-          </div>
+          ) : (
+            <div class="contact-flower" aria-hidden="true">
+              <Flower2 stroke-width={0.7} />
+            </div>
+          )}
         </div>
       </section>
     </main>
@@ -473,6 +583,15 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
         <span>© {new Date().getFullYear()} DDD Landscapes</span>
       </div>
     </footer>
+    {tallyEmbed && (
+      <script
+        is:inline
+        src="https://tally.so/widgets/embed.js"
+        onload="Tally.loadEmbeds()"
+        onerror="document.querySelectorAll('iframe[data-tally-src]:not([src])').forEach((f) => (f.src = f.dataset.tallySrc))"
+        async
+      />
+    )}
     <script>
       import '../scripts/review-carousel';
       import '../scripts/scroll-motion';
