@@ -352,6 +352,11 @@ h1 {
 .intro .container {
   position: relative;
 }
+/* Linked to from the menu: stop a little above it, so the mud the boot
+   trail steps out of is still in view */
+.intro {
+  scroll-margin-top: 60px;
+}
 .boot-trail {
   position: absolute;
   top: -100px;
@@ -796,16 +801,18 @@ h1 {
 }
 .contact-form {
   flex: 1 1 0;
-  padding: 28px 30px 18px;
+  padding: 6px 30px 18px; /* Tally adds its own space above the first field */
   border: var(--line);
   border-radius: var(--radius-m);
-  background: #fff;
+  background: var(--paper); /* the form is transparent, so this shows through */
   box-shadow: var(--card-shadow);
 }
 .contact-form iframe {
   display: block;
   width: 100%;
-  min-height: 420px;
+  /* Hold most of the form's height (about 1,020px) before it loads, so the
+     page doesn't grow under a link that is scrolling to the contact section */
+  min-height: 900px;
   border: 0;
 }
 .contact-email {
@@ -843,9 +850,6 @@ footer {
 }
 .footer-logo {
   font-size: 28px;
-}
-.footer-logo .logo-mark {
-  color: var(--lime);
 }
 .footer-inner p,
 .footer-inner > span {
@@ -898,6 +902,9 @@ footer {
   }
   .contact-inner:has(.contact-form) {
     align-items: stretch;
+  }
+  .contact-form {
+    padding: 0 16px 12px;
   }
   .hero {
     padding-bottom: 300px;

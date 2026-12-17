@@ -93,9 +93,39 @@ function animateHero(hero: HTMLElement) {
     },
   );
   const resetBarrow = animateBarrow(hero, scene);
+  const resetBird = animateBird(scene.querySelector<SVGGElement>('.bird')!);
   return () => {
     stopButterflies.forEach((stop) => stop());
     resetBarrow();
+    resetBird();
+  };
+}
+
+// Hovering the bird in the nest makes it look round to the right, then back.
+function animateBird(bird: SVGGElement) {
+  const head = bird.querySelector<SVGGElement>('.bird-head')!;
+  const face = head.querySelector('circle')!;
+  // Turn about the centre of the head, not the middle of head and beak
+  const box = head.getBBox();
+  const origin = `${face.cx.baseVal.value - box.x}px ${face.cy.baseVal.value - box.y}px`;
+  const look = gsap
+    .timeline({ paused: true, defaults: { transformOrigin: origin } })
+    .to(head, { scaleX: -1, y: -2, duration: 0.22, ease: 'power2.inOut' })
+    .to(head, { rotation: -8, duration: 0.18, ease: 'sine.inOut' }, '+=0.25')
+    .to(head, { rotation: 0, duration: 0.18, ease: 'sine.inOut' }, '+=0.2')
+    .to(
+      head,
+      { scaleX: 1, y: 0, duration: 0.22, ease: 'power2.inOut' },
+      '+=0.3',
+    );
+
+  function turn(event: PointerEvent) {
+    if (event.pointerType !== 'touch' && !look.isActive()) look.restart();
+  }
+  bird.addEventListener('pointerenter', turn);
+  return () => {
+    bird.removeEventListener('pointerenter', turn);
+    look.revert();
   };
 }
 
