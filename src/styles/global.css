@@ -778,6 +778,21 @@ h1 {
   grid-template-columns: repeat(3, 1fr);
   gap: 36px 28px;
 }
+/* The Nextdoor link sits beside the heading, or under the photos on
+   phones, where the heading stacks */
+.work-more {
+  display: none;
+  margin: 40px 0 0;
+  text-align: center;
+}
+@media (max-width: 750px) {
+  .work-link-top {
+    display: none;
+  }
+  .work-more {
+    display: block;
+  }
+}
 .work-gallery figure {
   margin: 0;
 }
