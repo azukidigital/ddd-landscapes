@@ -9,18 +9,21 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 
-const root = document.documentElement;
-
-function scrollToHash(smoother: ScrollSmoother, hash: string, smooth: boolean) {
-  if (hash === '#top') {
-    smoother.scrollTo(0, smooth);
-    return true;
-  }
+// Where a link's hash leads, as a scroll position, or null if nowhere
+function positionOf(smoother: ScrollSmoother, hash: string) {
+  if (hash === '#top') return 0;
   const target = hash.length > 1 && document.getElementById(hash.slice(1));
-  if (!target) return false;
+  if (!target) return null;
   const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-  smoother.scrollTo(target, smooth, `top ${margin}px`);
-  return true;
+  return smoother.offset(target, `top ${margin}px`);
+}
+
+// Glides there with the browser's own smooth scroll, which it runs apart
+// from the page's other work so it stays smooth; the smoother follows it
+// with a lag, which softens the landing. (Only for these trips: set for
+// all scrolling, the browser's smoothing fights the smoother's.)
+function glideTo(y: number) {
+  scrollTo({ top: y, behavior: 'smooth' });
 }
 
 gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
@@ -30,8 +33,6 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     smooth: 0.9,
     smoothTouch: false,
   });
-  // The smoother does the easing now, not the browser
-  root.classList.add('smooth-scroll');
 
   // In-page links: the content is moved by the smoother, so the browser
   // can't find where to jump to by itself
@@ -40,17 +41,21 @@ gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
       'a[href^="#"]',
     );
     if (!link || event.defaultPrevented) return;
-    if (scrollToHash(smoother, link.hash || '#top', true)) {
-      event.preventDefault();
-      history.pushState(null, '', link.hash || '#top');
-    }
+    const hash = link.hash || '#top';
+    const y = positionOf(smoother, hash);
+    if (y === null) return;
+    event.preventDefault();
+    glideTo(y);
+    history.pushState(null, '', hash);
   }
   document.addEventListener('click', follow);
-  if (location.hash) scrollToHash(smoother, location.hash, false);
+  if (location.hash) {
+    const y = positionOf(smoother, location.hash);
+    if (y !== null) smoother.scrollTo(y, false);
+  }
 
   return () => {
     document.removeEventListener('click', follow);
-    root.classList.remove('smooth-scroll');
     smoother.kill();
   };
 });

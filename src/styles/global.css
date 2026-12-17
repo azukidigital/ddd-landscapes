@@ -36,11 +36,9 @@
   color: var(--ink);
   background: var(--page);
   font-synthesis: none;
-  scroll-behavior: smooth;
-}
-/* ScrollSmoother eases the scrolling instead (smooth-scroll.ts) */
-:root.smooth-scroll {
-  scroll-behavior: auto;
+  /* No scroll-behavior: smooth here. GSAP (smooth-scroll.ts) does the
+     easing, and the browser's own smoothing fights it: ScrollTrigger notes
+     the setting as it starts and writes it back after every refresh. */
 }
 /* Switching day and night: the new theme spreads out from the switch in a
    growing circle (theme-toggle.ts), over the old one, without a fade */
@@ -85,6 +83,21 @@
 body {
   margin: 0;
   overflow-x: hidden;
+  background: var(--page);
+}
+/* While the footer's on screen, the page behind everything turns the
+   footer's green (footer-colour.ts), so the browser's bottom bar and any
+   bounce past the end match it rather than showing a cream strip. The
+   body keeps the page colour, so only what lies beyond it changes. */
+:root.at-footer {
+  background: var(--olive);
+}
+/* Trim anything that reaches past the sides of the screen, such as the
+   snail's room round the team photo on phones. (Phones' browsers don't
+   always honour the body's overflow, and would scroll sideways.) Unlike
+   hidden, clip leaves things free to reach above and below a section. */
+main {
+  overflow-x: clip;
 }
 a {
   color: inherit;
@@ -1379,10 +1392,6 @@ footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    scroll-behavior: auto;
-  }
-
   .header-quote,
   .theme-toggle,
   .menu-toggle,
