@@ -1,4 +1,5 @@
 import { gsap } from 'gsap';
+import { onPoke } from './poke';
 
 type Barrow = {
   x: number;
@@ -12,6 +13,7 @@ type Barrow = {
 };
 
 const degreesPerRadian = 180 / Math.PI;
+const isNight = () => document.documentElement.dataset.theme === 'night';
 
 export function animateBarrow(hero: HTMLElement, scene: SVGSVGElement) {
   const barrow = scene.querySelector<SVGGElement>('.barrow')!;
@@ -51,6 +53,14 @@ export function animateBarrow(hero: HTMLElement, scene: SVGSVGElement) {
   }
 
   function render() {
+    // At night the barrow stays parked, and the hedgehog walks instead
+    if (isNight()) {
+      barrow.setAttribute('transform', `translate(${b.x} ${b.y})`);
+      wheel.removeAttribute('transform');
+      trail.removeAttribute('d');
+      hoverTrail.removeAttribute('d');
+      return;
+    }
     const parkedX = gsap.utils.interpolate(home, leftExit, scroll.progress);
     let x = parkedX;
     let tipIn = Math.min(1, scroll.progress * 8);
@@ -65,7 +75,11 @@ export function animateBarrow(hero: HTMLElement, scene: SVGSVGElement) {
       } else {
         const returning = returnEase((t - exitEnd) / (1 - exitEnd));
         x = gsap.utils.interpolate(rightEntry, parkedX, returning);
-        hoverTrail.setAttribute('d', exitTrack + trackBetween(rightEntry, x));
+        // Stop where the scroll's track begins, rather than run over it
+        hoverTrail.setAttribute(
+          'd',
+          exitTrack + trackBetween(rightEntry, Math.max(x, home)),
+        );
       }
       tipIn = Math.min(1, tipIn + t * 12, tipIn + (1 - t) * 12);
     } else if (x === home) {
@@ -146,9 +160,8 @@ export function animateBarrow(hero: HTMLElement, scene: SVGSVGElement) {
     },
   });
 
-  function startTour(event: PointerEvent) {
-    if (event.pointerType === 'touch' || onTour || scroll.progress === 1)
-      return;
+  function startTour() {
+    if (onTour || scroll.progress === 1 || isNight()) return;
     launchX = gsap.utils.interpolate(home, leftExit, scroll.progress);
     refreshRoute();
     fadeTrack.pause(0);
@@ -156,10 +169,12 @@ export function animateBarrow(hero: HTMLElement, scene: SVGSVGElement) {
     const distance = launchX - leftExit + rightEntry - home;
     tour.duration(gsap.utils.clamp(1.8, 4.3, distance / 420)).restart();
   }
-  barrow.addEventListener('pointerenter', startTour);
+  const stopPoke = onPoke(barrow, startTour);
+  document.addEventListener('themechange', render);
 
   return () => {
-    barrow.removeEventListener('pointerenter', startTour);
+    stopPoke();
+    document.removeEventListener('themechange', render);
     onTour = false;
     scroll.progress = 0;
     hoverTrail.removeAttribute('d');

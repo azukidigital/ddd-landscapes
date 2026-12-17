@@ -1,0 +1,135 @@
+---
+// At night, in place of the bee: a snail crawling round the outside of the
+// team photo's frame, leaving a shiny trail. Put it in the photo's
+// (positioned) holder, after nothing else but the frame. The frame's size
+// changes with the screen, so snail.ts measures it and draws the route and
+// the trail in the browser. Scrolling carries the snail up the right-hand
+// side, round the top and down the left; with reduced motion it waits at the
+// end, with the whole trail behind it. The snail is drawn facing left,
+// standing on 0,0.
+
+// The spiral on its shell, winding out from the middle
+const SHELL: [number, number] = [6, -17];
+const spiral = Array.from({ length: 37 }, (_, i) => {
+  const a = i * 0.3;
+  const r = 1.2 + 1.05 * a;
+  return `${(SHELL[0] + r * Math.cos(a)).toFixed(1)} ${(SHELL[1] + r * Math.sin(a)).toFixed(1)}`;
+});
+// The direction and distance between one glint and the next
+const SHINE = [520, 300];
+---
+
+<svg class="snail-scene night-only" aria-hidden="true">
+  <defs>
+    <!-- a soft shine that slides slowly along the slime -->
+    <linearGradient
+      id="snail-shine"
+      gradientUnits="userSpaceOnUse"
+      x1="0"
+      y1="0"
+      x2={SHINE[0]}
+      y2={SHINE[1]}
+      spreadMethod="repeat"
+    >
+      {(
+        [
+          [0, 'rgb(200 202 178)', 0.6],
+          [0.4, 'rgb(200 202 178)', 0.6],
+          [0.5, 'rgb(252 253 240)', 0.8],
+          [0.6, 'rgb(200 202 178)', 0.6],
+          [1, 'rgb(200 202 178)', 0.6],
+        ] as const
+      ).map(([offset, colour, opacity]) => (
+        <stop offset={offset} stop-color={colour} stop-opacity={opacity} />
+      ))}
+      <animateTransform
+        attributeName="gradientTransform"
+        type="translate"
+        from="0 0"
+        to={`${-SHINE[0]} ${-SHINE[1]}`}
+        dur="16s"
+        repeatCount="indefinite"
+      ></animateTransform>
+    </linearGradient>
+    <!-- uncovers the trail as far as the snail has been -->
+    <mask id="snail-trail-reveal" maskUnits="userSpaceOnUse">
+      <path
+        class="snail-reveal"
+        fill="none"
+        stroke="#fff"
+        stroke-width="18"
+        stroke-linejoin="round"
+      ></path>
+    </mask>
+  </defs>
+  <g mask="url(#snail-trail-reveal)" fill="url(#snail-shine)">
+    <path class="snail-slime"></path>
+    <path class="snail-drops"></path>
+  </g>
+  <g
+    class="snail"
+    stroke="var(--walnut)"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <g class="snail-facing">
+      <g class="snail-stretch">
+        <g class="snail-body">
+          <g class="snail-stalks">
+            <path
+              d="M-20-16L-16-28M-25-16L-28-27"
+              fill="none"
+              stroke-width="5.5"
+            ></path>
+            <path
+              d="M-20-16L-16-28M-25-16L-28-27"
+              fill="none"
+              stroke="var(--on-dark)"
+              stroke-width="2"
+            ></path>
+            <circle
+              cx="-16"
+              cy="-28"
+              r="3.2"
+              fill="var(--on-dark)"
+              stroke-width="1.8"
+            ></circle>
+            <circle
+              cx="-28"
+              cy="-27"
+              r="3.2"
+              fill="var(--on-dark)"
+              stroke-width="1.8"
+            ></circle>
+            <circle
+              cx="-17"
+              cy="-28.5"
+              r="1.3"
+              fill="var(--walnut)"
+              stroke="none"
+            ></circle>
+            <circle
+              cx="-29"
+              cy="-27.5"
+              r="1.3"
+              fill="var(--walnut)"
+              stroke="none"
+            ></circle>
+          </g>
+          <path
+            d="M24 0C27 0 28-3 25-5L18-8H-12C-15-15-19-18-24-17C-29-16-31-10-29-5C-28-2-26 0-22 0Z"
+            fill="var(--on-dark)"
+          ></path>
+        </g>
+      </g>
+      <circle
+        cx={SHELL[0]}
+        cy={SHELL[1]}
+        r="13"
+        fill="var(--terracotta)"
+      ></circle>
+      <path d={`M${spiral.join('L')}`} fill="none" stroke-width="2.2"></path>
+    </g>
+  </g>
+</svg>

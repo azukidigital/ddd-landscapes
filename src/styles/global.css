@@ -14,6 +14,13 @@
   --moss-dark: #313520; /* olive, 60% towards black */
   --terracotta-deep: #b25234; /* terracotta, 15% towards black: 4.9:1 under paper text */
   --on-dark: #e9e4c4; /* body text on moss: 6.7:1 */
+  /* What each colour does, so night mode can swap them */
+  --page: var(--paper);
+  --card: var(--paper);
+  --ink: var(--walnut);
+  --soil: #4c2e05; /* walnut, kept brown at night */
+  --cloud: var(--paper);
+  --sparkle: var(--terracotta);
   /* Corner radii: each one φ times the one before, like the logo */
   --radius-s: 10px; /* buttons */
   --radius-m: 16px; /* cards */
@@ -26,17 +33,28 @@
   --font-display: Fraunces, Georgia, serif;
 
   font-family: Nunito, sans-serif;
-  color: var(--walnut);
-  background: var(--paper);
+  color: var(--ink);
+  background: var(--page);
   font-synthesis: none;
   scroll-behavior: smooth;
+}
+/* ScrollSmoother eases the scrolling instead (smooth-scroll.ts) */
+:root.smooth-scroll {
+  scroll-behavior: auto;
+}
+/* Switching day and night: the new theme spreads out from the switch in a
+   growing circle (theme-toggle.ts), over the old one, without a fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media not (forced-colors: active) {
   @supports (scrollbar-width: thin) and (scrollbar-color: auto) {
     :root {
       scrollbar-width: thin;
-      scrollbar-color: var(--olive) var(--paper);
+      scrollbar-color: var(--olive) var(--page);
     }
   }
 
@@ -47,7 +65,7 @@
     }
 
     :root::-webkit-scrollbar-track {
-      background: var(--paper);
+      background: var(--page);
     }
 
     :root::-webkit-scrollbar-thumb {
@@ -115,13 +133,18 @@ a:focus-visible {
   font-weight: 600;
   margin-top: 6px;
 }
-.header nav {
+.header-nav {
   display: flex;
   gap: 36px;
   font-size: 16px;
   font-weight: 700;
 }
-.header nav a:hover,
+/* Header labels stay on one line; the menu goes before they'd squash */
+.header-nav a,
+.header-quote span {
+  white-space: nowrap;
+}
+.header-nav a:hover,
 .text-link:hover {
   color: var(--terracotta);
 }
@@ -132,7 +155,7 @@ a:focus-visible {
   padding: 10px 16px;
   border: var(--line);
   border-radius: var(--radius-s);
-  background: var(--paper);
+  background: var(--card);
   box-shadow: 0 3px 0 var(--walnut);
   font-size: 15px;
   font-weight: 700;
@@ -147,9 +170,266 @@ a:focus-visible {
   flex-shrink: 0;
   translate: 0 -1px;
 }
-.header-quote:hover {
+.header-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+/* Day/night switch and menu button: squares the height of the quote
+   button. The switch shows the moon by day and the sun at night. */
+.theme-toggle,
+.menu-toggle {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  padding: 0;
+  border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--card);
+  color: inherit;
+  box-shadow: 0 3px 0 var(--walnut);
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.theme-toggle:focus-visible,
+.menu-toggle:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 4px;
+}
+.header-quote:hover,
+.theme-toggle:hover,
+.menu-toggle:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 0 var(--walnut);
+}
+.theme-toggle .icon-sun,
+[data-theme='night'] .theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme='night'] .theme-toggle .icon-sun {
+  display: block;
+}
+.menu-toggle .icon-close,
+.menu-toggle[aria-expanded='true'] .icon-open {
+  display: none;
+}
+.menu-toggle[aria-expanded='true'] .icon-close {
+  display: block;
+}
+.quote-short {
+  display: none;
+}
+
+/* The menu panel: a card under the header's right-hand end (menu.ts) */
+.header-inner {
+  position: relative;
+}
+.site-menu {
+  position: absolute;
+  top: calc(100% - 10px);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  width: min(300px, 100%);
+  padding: 6px 22px;
+  border: var(--line);
+  border-radius: var(--radius-m);
+  background: var(--card);
+  box-shadow: var(--card-shadow);
+  opacity: 0;
+  visibility: hidden; /* out of the tab order too, while closed */
+  translate: 0 -8px;
+  transition:
+    opacity 0.18s,
+    translate 0.18s,
+    visibility 0.18s;
+}
+.site-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  /* visible at once, so focus can move into it as it opens */
+  transition:
+    opacity 0.18s,
+    translate 0.18s;
+}
+.site-menu a,
+.menu-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.site-menu > * + * {
+  border-top: 2px dashed var(--olive-pale);
+}
+.site-menu a:hover {
+  color: var(--terracotta);
+}
+.site-menu a svg {
+  color: var(--terracotta);
+}
+/* The day/night switch, as a row in the menu with a sliding switch */
+.menu-theme {
+  display: none; /* only on phones, where it leaves the header */
+  width: 100%;
+  margin: 0;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-theme:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 2px;
+  border-radius: var(--radius-s);
+}
+.menu-theme-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.switch {
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  overflow: visible;
+}
+.switch-track {
+  fill: var(--olive-pale);
+  stroke: var(--walnut);
+  transition: fill 0.2s;
+}
+.switch-knob {
+  fill: var(--paper);
+  stroke: var(--walnut);
+  transition: translate 0.2s;
+}
+.menu-theme[aria-pressed='true'] .switch-track {
+  fill: var(--lime);
+}
+.menu-theme[aria-pressed='true'] .switch-knob {
+  translate: 20px 0;
+}
+/* The narrowest phones: a shorter label, so the header still fits */
+@media (max-width: 400px) {
+  .quote-long {
+    display: none;
+  }
+  .quote-short {
+    display: inline;
+  }
+}
+/* The very smallest phones: tighter spacing and a smaller logo */
+@media (max-width: 350px) {
+  .header-actions {
+    gap: 8px;
+  }
+  .header-quote {
+    gap: 7px;
+    padding: 8px 10px;
+  }
+  .header .logo {
+    gap: 8px;
+    font-size: 25px;
+  }
+  .header .logo-mark {
+    height: 26px;
+  }
+}
+/* Oldest, smallest phones: the quote button is just its mail icon, its
+   label kept for screen readers */
+@media (max-width: 335px) {
+  .header-quote {
+    padding: 8px 11px;
+  }
+  .quote-short {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Where the header's own menu shows, there's no menu button */
+@media (min-width: 981px) {
+  .menu-toggle,
+  .site-menu {
+    display: none;
+  }
+}
+/* Phones: the day/night switch moves into the menu, to make room */
+@media (max-width: 750px) {
+  .theme-toggle {
+    display: none;
+  }
+  .menu-theme {
+    display: flex;
+  }
+  .menu-toggle {
+    width: 40px;
+  }
+}
+
+/* Back to top: a button in the corner, in the header buttons' style. It
+   rises into view once the hero has scrolled away. */
+.to-top {
+  position: fixed;
+  right: 24px;
+  /* --dock lifts it to sit in the footer's row (back-to-top.ts) */
+  bottom: calc(24px + var(--dock, 0px));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: var(--line);
+  border-radius: var(--radius-s);
+  background: var(--lime);
+  color: var(--walnut);
+  box-shadow: var(--lift);
+  opacity: 0;
+  visibility: hidden; /* out of the tab order too, while hidden */
+  translate: 0 16px;
+  transition:
+    opacity 0.25s,
+    translate 0.25s,
+    visibility 0.25s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+}
+.to-top:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 0 var(--walnut);
+}
+.to-top:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--walnut);
+}
+@media (max-width: 750px) {
+  .to-top {
+    right: 16px;
+    bottom: 16px; /* under the stacked footer text: no docking */
+    width: 46px;
+    height: 46px;
+  }
 }
 
 /* Type */
@@ -319,7 +599,7 @@ h1 {
   aspect-ratio: 4 / 3.4; /* the same shape as the Where we work photo */
   border: 2px dashed var(--olive);
   border-radius: var(--radius-l);
-  background: var(--paper);
+  background: var(--card);
   color: var(--muted);
   font-weight: 700;
 }
@@ -335,7 +615,7 @@ h1 {
 }
 .intro-copy p:first-child {
   margin-bottom: 18px;
-  color: var(--walnut);
+  color: var(--ink);
   font-size: 21px;
   font-weight: 600;
   line-height: 1.5;
@@ -385,6 +665,7 @@ h1 {
   top: 16px; /* the middle of the soil strip */
   width: 72px;
   height: auto;
+  overflow: visible; /* it crawls a little way past the end of its drawing */
 }
 .worm-mud-left {
   left: 7%;
@@ -433,8 +714,8 @@ h1 {
   --card-rise: 0px;
 
   position: relative;
-  background: var(--paper);
-  color: var(--walnut);
+  background: var(--card);
+  color: var(--ink);
   border: var(--line);
   border-radius: var(--radius-m);
   box-shadow: var(--card-shadow);
@@ -444,6 +725,17 @@ h1 {
   flex-direction: column;
   translate: 0 var(--card-rise);
   transition: transform 0.2s;
+}
+/* The illustrations react to taps (poke.ts): no grey flash when tapped */
+.hero-art,
+.bee,
+.worm,
+.snail-scene {
+  -webkit-tap-highlight-color: transparent;
+}
+/* Stars that would sit behind the hero's words (hero-stars.ts) */
+.hero-star.is-covered {
+  visibility: hidden;
 }
 /* A bee buzzing above the team photo */
 .bee {
@@ -672,8 +964,8 @@ h1 {
   padding: 26px;
   border: var(--line);
   border-radius: var(--radius-m);
-  background: var(--paper);
-  color: var(--walnut);
+  background: var(--card);
+  color: var(--ink);
   box-shadow: var(--card-shadow);
   scroll-snap-align: start;
   transition: transform 0.2s;
@@ -710,6 +1002,7 @@ h1 {
   border: 2px solid var(--walnut);
   border-radius: 999px;
   background: var(--lime);
+  color: var(--walnut);
   font-size: 14px;
   font-weight: 700;
 }
@@ -831,6 +1124,7 @@ h1 {
   border: var(--line);
   border-radius: var(--radius-m);
   background: var(--paper); /* the form is transparent, so this shows through */
+  color-scheme: light; /* the form stays light at night (below) */
   box-shadow: var(--card-shadow);
 }
 .contact-form iframe {
@@ -870,11 +1164,27 @@ footer {
   color: var(--paper);
   padding: 30px 0 40px;
 }
+/* Logo, sentence and copyright in three columns: the sentence takes the
+   middle and centres in it, so the gaps either side match even when it
+   wraps */
 .footer-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
+  gap: 40px;
+}
+.footer-inner p {
+  text-align: center;
+  text-wrap: balance; /* two even lines, not one long and one short */
+}
+/* Room for the back-to-top button, which docks in the footer's row
+   (100px in from the screen's edge, with a gap), where the page's own
+   margin isn't enough */
+.footer-inner {
+  padding-right: max(0px, 100px - max(40px, (100vw - 1200px) / 2));
+}
+.footer-inner > span {
+  white-space: nowrap; /* the sentence beside it wraps instead */
 }
 .footer-logo {
   font-size: 28px;
@@ -902,10 +1212,13 @@ footer {
 .hero-sky-mobile {
   display: none;
 }
-@media (max-width: 900px) {
-  .header nav {
-    gap: 20px;
+/* Below this the menu won't fit beside the logo and the header's buttons */
+@media (max-width: 980px) {
+  .header-nav {
+    display: none;
   }
+}
+@media (max-width: 900px) {
   .boot-trail {
     display: none;
   }
@@ -948,9 +1261,6 @@ footer {
   .header {
     height: 80px;
   }
-  .header nav {
-    display: none;
-  }
   .hero-sky {
     display: none;
   }
@@ -964,6 +1274,9 @@ footer {
   .header-quote {
     font-size: 13px;
     padding: 8px 12px;
+  }
+  .theme-toggle {
+    width: 40px;
   }
   .hero {
     padding-top: 20px;
@@ -1031,10 +1344,22 @@ footer {
     flex-direction: column;
     gap: 22px;
   }
+}
+
+/* Too narrow for the footer's three columns: stack them on the left, and
+   end the text above the back-to-top button, which keeps its corner */
+@media (max-width: 860px) {
   .footer-inner {
-    align-items: flex-start;
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    justify-items: start;
     gap: 18px;
+    padding-right: 0;
+  }
+  .footer-inner p {
+    text-align: left;
+  }
+  footer {
+    padding-bottom: 96px;
   }
 }
 
@@ -1059,6 +1384,12 @@ footer {
   }
 
   .header-quote,
+  .theme-toggle,
+  .menu-toggle,
+  .site-menu,
+  .switch-track,
+  .switch-knob,
+  .to-top,
   .button,
   .service-card,
   .service-icon-art,
@@ -1068,6 +1399,10 @@ footer {
   }
 
   .header-quote:hover,
+  .theme-toggle:hover,
+  .menu-toggle:hover,
+  .to-top:hover,
+  .to-top:active,
   .button:hover,
   .button:active,
   .service-card:hover,
@@ -1152,5 +1487,113 @@ footer {
   .hero-art {
     top: auto;
     height: calc(300px + 30vw);
+  }
+}
+
+/* Night: a dark blue page with cream text. Outlines and shadows go from
+   walnut to a deeper navy, and the greens darken as if under moonlight. */
+:root[data-theme='night'] {
+  --walnut: #0a0f1f; /* outlines and shadows */
+  --walnut-dark: #05080f;
+  --page: #172038;
+  --card: #222d4a;
+  --ink: var(--paper);
+  --muted: #c8cab2; /* 9.7:1 on the page */
+  --olive: #5f6942;
+  --olive-pale: #48565a;
+  --moss: #39412b;
+  --moss-dark: #22271a;
+  --soil: #3a2508;
+  --cloud: #2c385a;
+  --sparkle: var(--lime);
+
+  color-scheme: dark;
+}
+[data-theme='night'] .day-only,
+:root:not([data-theme='night']) .night-only {
+  visibility: hidden;
+}
+/* Tally draws the form in its own light colours, which the page can't
+   reach. At night it stays a light card, dimmed a little so it doesn't
+   glare against the dark page. */
+[data-theme='night'] .contact-form {
+  filter: brightness(0.88);
+}
+/* Bees are home for the night, and a snail is out on the team photo */
+[data-theme='night'] .bee {
+  visibility: hidden;
+}
+.team-photo {
+  position: relative;
+}
+/* Drawn round the frame, with room outside it for the snail (snail.ts) */
+.snail-scene {
+  position: absolute;
+  inset: -40px;
+  width: calc(100% + 80px);
+  height: calc(100% + 80px);
+  overflow: visible;
+  z-index: 3; /* over the boot prints */
+  pointer-events: none;
+}
+.snail-scene .snail {
+  pointer-events: auto;
+}
+[data-theme='night'] .bird-nod {
+  transform: rotate(-16deg);
+  transform-origin: -9px -12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme='night'] .bird-nod {
+    animation: bird-doze 4.2s ease-in-out infinite;
+  }
+  [data-theme='night'] .bird-z {
+    animation: bird-z 4.2s ease-out infinite;
+  }
+  [data-theme='night'] .hero-star {
+    animation: star-twinkle 3.6s ease-in-out infinite;
+  }
+  [data-theme='night'] .firefly {
+    animation:
+      firefly-glow 3.8s ease-in-out infinite,
+      firefly-drift 7.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes bird-doze {
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes bird-z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-6px, -14px);
+  }
+}
+@keyframes star-twinkle {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+}
+@keyframes firefly-glow {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes firefly-drift {
+  to {
+    transform: translate(14px, -18px);
   }
 }

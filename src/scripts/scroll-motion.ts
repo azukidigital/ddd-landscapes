@@ -2,23 +2,33 @@ import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { wormPose } from '../lib/worm';
+import { animateHedgehog } from './hedgehog';
+import { onPoke } from './poke';
 import { animateBarrow } from './wheelbarrow';
 
 gsap.registerPlugin(MotionPathPlugin, ScrollTrigger);
 
 const scrub = 0.35;
 
-function playWhileHovered(target: SVGElement, animation: gsap.core.Animation) {
-  function enter(event: PointerEvent) {
-    if (event.pointerType !== 'touch') animation.play();
+// Plays while a mouse is over it, or for `tapFor` seconds after a tap
+function playWhileHovered(
+  target: SVGElement,
+  animation: gsap.core.Animation,
+  tapFor: number,
+) {
+  let stop: gsap.core.Tween | undefined;
+  const stopPoke = onPoke(target, (how) => {
+    stop?.kill();
+    animation.play();
+    if (how === 'tap') stop = gsap.delayedCall(tapFor, () => animation.pause());
+  });
+  function leave(event: PointerEvent) {
+    if (event.pointerType !== 'touch') animation.pause();
   }
-  function leave() {
-    animation.pause();
-  }
-  target.addEventListener('pointerenter', enter);
   target.addEventListener('pointerleave', leave);
   return () => {
-    target.removeEventListener('pointerenter', enter);
+    stopPoke();
+    stop?.kill();
     target.removeEventListener('pointerleave', leave);
   };
 }
@@ -89,19 +99,24 @@ function animateHero(hero: HTMLElement) {
         )
         .to(wings, flap, 0)
         .to(wings, flap, 2.7);
-      return playWhileHovered(butterfly, hover);
+      // a tap flies it once round its loop
+      return playWhileHovered(butterfly, hover, hover.duration());
     },
   );
   const resetBarrow = animateBarrow(hero, scene);
+  const resetHedgehog = animateHedgehog(hero, scene);
   const resetBird = animateBird(scene.querySelector<SVGGElement>('.bird')!);
   return () => {
     stopButterflies.forEach((stop) => stop());
     resetBarrow();
+    resetHedgehog();
     resetBird();
   };
 }
 
-// Hovering the bird in the nest makes it look round to the right, then back.
+// Hovering or tapping the bird in the nest makes it look round to the right,
+// then back.
+// At night it's asleep, and an owl peeks out over the top of the tree.
 function animateBird(bird: SVGGElement) {
   const head = bird.querySelector<SVGGElement>('.bird-head')!;
   const face = head.querySelector('circle')!;
@@ -119,13 +134,41 @@ function animateBird(bird: SVGGElement) {
       '+=0.3',
     );
 
-  function turn(event: PointerEvent) {
-    if (event.pointerType !== 'touch' && !look.isActive()) look.restart();
-  }
-  bird.addEventListener('pointerenter', turn);
+  const owl = bird.ownerSVGElement!.querySelector<SVGGElement>('.owl')!;
+  const blink = {
+    scaleY: 0.1,
+    transformOrigin: '50% 50%',
+    duration: 0.08,
+    yoyo: true,
+    repeat: 1,
+  };
+  const peek = gsap
+    .timeline({ paused: true })
+    .to(owl, { y: -58, duration: 0.55, ease: 'back.out(1.4)' })
+    .to(owl.querySelector('.owl-eyes'), blink, '+=0.35')
+    .to(
+      owl,
+      {
+        rotation: 12,
+        transformOrigin: '50% 100%',
+        duration: 0.3,
+        ease: 'sine.inOut',
+      },
+      '+=0.2',
+    )
+    .to(owl, { rotation: 0, duration: 0.3, ease: 'sine.inOut' }, '+=0.5')
+    .to(owl.querySelector('.owl-eyes'), blink, '+=0.2')
+    .to(owl, { y: 0, duration: 0.45, ease: 'power2.in' }, '+=0.4');
+
+  const stopPoke = onPoke(bird, () => {
+    const night = document.documentElement.dataset.theme === 'night';
+    const animation = night ? peek : look;
+    if (!animation.isActive()) animation.restart();
+  });
   return () => {
-    bird.removeEventListener('pointerenter', turn);
+    stopPoke();
     look.revert();
+    peek.revert();
   };
 }
 
@@ -168,7 +211,8 @@ function animateWorm(worm: SVGSVGElement) {
     ease: 'none',
     onUpdate: render,
   });
-  const stopHover = playWhileHovered(worm, crawl);
+  // a tap: one wriggle
+  const stopHover = playWhileHovered(worm, crawl, crawl.duration());
   return () => {
     stopHover();
     motion.progress = 0;
@@ -179,7 +223,7 @@ function animateWorm(worm: SVGSVGElement) {
 
 // The bee flies along its dotted path, which fills in behind it. Scrolling
 // carries it from the start of the path to its resting place at the end;
-// hovering sends it back to the start to fly the path again.
+// hovering or tapping sends it back to the start to fly the path again.
 function animateBee(bee: SVGSVGElement) {
   const body = bee.querySelector<SVGGElement>('.bee-body')!;
   const wings = bee.querySelectorAll('.bee-wing');
@@ -245,12 +289,11 @@ function animateBee(bee: SVGSVGElement) {
     )
     .to(wings, flap(19, 0.05), '<');
 
-  function fly(event: PointerEvent) {
-    if (event.pointerType !== 'touch' && !replay.isActive()) replay.restart();
-  }
-  body.addEventListener('pointerenter', fly);
+  const stopPoke = onPoke(body, () => {
+    if (!replay.isActive()) replay.restart();
+  });
   return () => {
-    body.removeEventListener('pointerenter', fly);
+    stopPoke();
     gsap.set(body, { clearProps: 'all' });
     reveal.style.strokeDasharray = '';
     reveal.style.strokeDashoffset = '';
