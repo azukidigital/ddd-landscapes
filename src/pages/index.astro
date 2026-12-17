@@ -24,7 +24,7 @@ import LogoMark from '../components/LogoMark.astro';
 import MudEdge from '../components/MudEdge.astro';
 import ServiceIcon from '../components/ServiceIcon.astro';
 import Worm from '../components/Worm.astro';
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 import curvedSteps from '../assets/work/curved-steps.jpg';
 import decking from '../assets/work/decking.jpg';
 import fence from '../assets/work/fence.jpg';
@@ -156,6 +156,54 @@ const tallyEmbed =
   tallyFormId &&
   `https://tally.so/embed/${tallyFormId}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1`;
 const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquirySubject)}&body=${encodeURIComponent(enquiryBody)}`;
+
+const pageTitle = 'DDD Landscapes | Gardening & landscaping in Cambridge';
+const pageDescription =
+  'Family-run garden maintenance, fencing and landscaping in Cambridge and the surrounding villages. Ask DDD Landscapes for a free quote.';
+const pageUrl = site && new URL(Astro.url.pathname, site).href;
+// The picture shown when the site is shared in a message or on social media
+const shareImage = await getImage({
+  src: patioAndTurf,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+});
+const shareImageUrl = site && new URL(shareImage.src, site).href;
+// Tells search engines what the business is, what it does and where
+const businessData = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  name: 'DDD Landscapes',
+  description: pageDescription,
+  ...(pageUrl && { url: pageUrl, '@id': `${pageUrl}#business` }),
+  ...(shareImageUrl && { image: shareImageUrl }),
+  email: enquiryEmail,
+  foundingDate: '2019',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Burwell',
+    addressRegion: 'Cambridgeshire',
+    addressCountry: 'GB',
+  },
+  areaServed: [
+    'Cambridge',
+    'Burwell',
+    'Cambourne',
+    'Cottenham',
+    'Waterbeach',
+    'Oakington',
+  ].map((name) => ({ '@type': 'Place', name })),
+  sameAs: Object.values(reviewSources),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Gardening and landscaping services',
+    itemListElement: services.map(({ title, text }) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: title, description: text },
+    })),
+  },
+};
 ---
 
 <!doctype html>
@@ -163,14 +211,35 @@ const enquiryLink = `mailto:${enquiryEmail}?subject=${encodeURIComponent(enquiry
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta
-      name="description"
-      content="Family-run garden maintenance, fencing and landscaping in Cambridge and the surrounding villages. Ask DDD Landscapes for a free quote."
-    />
+    <meta name="description" content={pageDescription} />
     <meta name="theme-color" content="#fcfdf0" />
-    <title>DDD Landscapes | Gardening & landscaping in Cambridge</title>
-    {site && <link rel="canonical" href={new URL(Astro.url.pathname, site)} />}
+    <title>{pageTitle}</title>
+    {pageUrl && <link rel="canonical" href={pageUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="DDD Landscapes" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    {pageUrl && <meta property="og:url" content={pageUrl} />}
+    {shareImageUrl && (
+      <>
+        <meta property="og:image" content={shareImageUrl} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta
+          property="og:image:alt"
+          content="A patio and new lawn laid by DDD Landscapes"
+        />
+      </>
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(businessData)}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
