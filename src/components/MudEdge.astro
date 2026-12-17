@@ -4,13 +4,15 @@
 interface Props {
   /** Mirror it, so two soil edges on a page don't look the same. */
   flip?: boolean;
+  /** Shapes a third or later edge differently from the first two. */
+  seed?: number;
 }
-const { flip = false } = Astro.props;
+const { flip = false, seed: shape } = Astro.props;
 const W = 3840; // wide enough that screens only trim the sides
 const H = 100;
 
 // Seed the spacing and sizes so each edge has its own shape across builds.
-let seed = flip ? 2467 : 7851;
+let seed = shape ?? (flip ? 2467 : 7851);
 const random = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
   return seed / 2 ** 32;

@@ -15,17 +15,18 @@ npm run build
 
 Set `PUBLIC_SITE_URL` to the final production URL when deploying to enable canonical URLs and the sitemap. Until then, neither is generated. The site is static and `dist/` can be deployed to any static host.
 
+Set `PUBLIC_ENQUIRY_EMAIL` at build time to an inbox Michela monitors. The enquiry button opens an email with prompts for the customer’s location, type of work and job details. Customers can attach photos in their email app. The site uses the email currently listed on Nextdoor until a different address is configured.
+
 ## To do
 
 ### Questions for Dave
 
-- [ ] Which jobs does he want more of, and which would he rather not do? (His Nextdoor page lists gardening, landscaping, fences, patios, driveways and turfing. Are driveways a real service?)
-- [ ] How far will he travel? Recent Nextdoor leads came from Kentford, Freckenham and Fulbourn, well east of Cambourne.
-- [ ] Is there a limited company, and what is its registered name? Agree one trading name for everywhere (currently "DDD Landscapes And Gardens", "DDD Landscaping Ltd" and "DDD LANDSCAPES LTD").
-- [ ] Does he still own `dddlandscapesltd.net`? It is on his Nextdoor page but does not resolve.
-- [ ] Can he send photos of his own work (before and after shots if possible)?
+- [ ] Confirm public liability insurance before mentioning it on the site.
+- [ ] Confirm the legal business name for any formal details. Use DDD Landscapes as the trading name across the site and listings.
+- [ ] Check whether they control `dddlandscapesltd.net`, which is listed on Nextdoor.
+- [ ] Collect approved photos of previous jobs, including before-and-after pairs if available, plus a portrait of Dave and, if they’re happy to share one, a photo of Dave and Michela together.
 - [ ] Does he already have a Google Business Profile, or has one been created for him?
-- [ ] Confirm phone number, email and opening hours (Nextdoor: Mon–Fri 08:30–18:30, Sat 09:00–17:30).
+- [ ] Confirm the phone number and opening hours to use on business listings, and which inbox Michela wants to use for enquiries.
 - [ ] Is he happy for his home address to be public, or should listings show a service area only?
 
 ### Brand
@@ -35,22 +36,24 @@ Set `PUBLIC_SITE_URL` to the final production URL when deploying to enable canon
 - [ ] Wordmark: pick the type for "DDD Landscapes" next to the mark, and convert it to outlines.
 - [x] Use the new logo in the site header, footer and favicon.
 - [x] Colours: walnut `#4c2e05`, olive `#7a8450`, lime cream `#ecf39e` and terracotta `#d1603d`, applied to the site (CSS variables in `src/styles/global.css`) and the logo files.
-- [x] Logo colours: lime cream on olive for the square icon (`design/logo/icon-colour.svg`: profile pictures, print, van) and the favicon.
+- [x] Logo colours: lime cream on olive for the square icon (`design/logo/icon-colour.svg`: profile pictures, print, van). The favicon is the leaves filled solid in terracotta, with their veins cut out as negative space and no square behind them.
 - [ ] Colours: olive and terracotta are too light for small text, so use them only for large text, icons and accents. Show Dave and agree the palette.
 
 ### Website
 
-- [ ] Update services and coverage once Dave confirms them. Lead with what he wants more of (likely garden maintenance and fencing, which matches recent Nextdoor demand).
+- [x] Update services and coverage based on the conversation with Dave. Give regular garden maintenance and one-off landscaping projects equal weight.
 - [ ] Replace the Unsplash images with approved photos of Dave's own work.
-- [ ] Add an "About Dave" story: started his own business in 2019 after years of part-time gardening; Nextdoor Neighbourhood Favourite 2023.
-- [ ] Update contact links to the new business email, and set `PUBLIC_SITE_URL`.
+- [x] Introduce Dave and Michela, add a customer reviews section and mention the 2023 Nextdoor award.
+- [ ] Replace the team photo placeholder with an approved photo of Dave and Michela.
+- [ ] Replace the Recent work placeholders with approved project photos and update the captions to match.
+- [ ] Set `PUBLIC_ENQUIRY_EMAIL` and `PUBLIC_SITE_URL` for production.
 - [ ] Add a "Leave a review" link once the Google Business Profile is live.
 - [ ] Choose a host and deploy.
 
 ### Domain and email
 
 - [ ] Recover `dddlandscapesltd.net` or register a new domain (agree the name with Dave first).
-- [ ] Set up a business email address on the domain and forward or migrate from `dancingdave60@gmail.com`.
+- [ ] Set up a business email address on the domain and route it to an inbox Michela already checks. Agree what to do with messages sent to the old address.
 
 ### Google Business Profile and reviews
 
@@ -61,13 +64,13 @@ Set `PUBLIC_SITE_URL` to the final production URL when deploying to enable canon
 
 ### Existing listings
 
-- [ ] Nextdoor: fix the business name (the page URL reads "did-landscapes"), set the location to Cambourne rather than Cambridge, and point the website link at the new domain.
+- [ ] Nextdoor: check which profile Dave and Michela control. Update the name, contact details, Burwell base, service area and website, and resolve the duplicate listing.
 - [ ] Search for other listings (Facebook, Yell, Checkatrade, Bark, MyBuilder and others) and make name, phone, address and website consistent.
 - [ ] Remove or merge duplicates.
 
 ## Before launch
 
-- Confirm Dave's services, coverage, phone number and email address. The contact details currently come from his public Nextdoor profile.
+- Confirm which inbox Michela monitors and check that a test enquiry reaches her.
 - Replace the illustrative garden images with approved photographs of Dave's own work; they are currently loaded from Unsplash.
-- Confirm the domain and business email, then update the contact links and `PUBLIC_SITE_URL`.
+- Confirm the domain and set `PUBLIC_SITE_URL` and `PUBLIC_ENQUIRY_EMAIL` in production.
 - Agree on and add a review link once the correct Google Business Profile has been claimed or created. Check existing listings for duplicates and inconsistencies with Dave before changing them.

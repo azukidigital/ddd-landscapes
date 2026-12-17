@@ -423,22 +423,21 @@ const barrowData = JSON.stringify({
       <g transform={`translate(${BARROW.wheelX} ${BARROW.wheelY})`}>
         <circle
           r={BARROW.wheelR}
-          fill="var(--walnut-dark)"
+          fill="var(--walnut)"
           stroke-width="2"
         ></circle>
-        <circle r="11.4" fill="var(--olive-pale)" stroke-width="1.6"></circle>
-        <circle r="9.4" fill="var(--paper)" stroke="none"></circle>
+        <circle r="10.6" fill="var(--lime)" stroke-width="2"></circle>
         {[0, 90, 180, 270].map((angle) => (
           <ellipse
             cy="-6.6"
             rx="1.7"
             ry="1.1"
             transform={`rotate(${angle})`}
-            fill="var(--muted)"
+            fill="var(--walnut)"
             stroke="none"
           />
         ))}
-        <circle r="2.8" fill="var(--walnut)" stroke="none"></circle>
+        <circle r="3.4" fill="var(--terracotta)" stroke-width="1.6"></circle>
       </g>
     </g>
   </g>

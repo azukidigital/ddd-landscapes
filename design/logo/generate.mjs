@@ -195,6 +195,7 @@ const INK = '#000';
 const PAPER = '#fff';
 const PALE = '#ecf39e'; // lime cream
 const OLIVE = '#7a8450'; // on light backgrounds
+const TERRACOTTA = '#d1603d';
 
 const files = {
   // One colour. currentColor lets a web page set the colour with CSS.
@@ -213,15 +214,49 @@ for (const [name, content] of Object.entries(files)) {
   writeFileSync(join(out, name), content);
 }
 
-// The site favicon: the same square, but with only LINE of space round the
-// mark, so the wide mark is as big as it can be at 16 and 32px.
-const favSide = bounds.w + 2 * LINE;
-const favX = bounds.x - LINE;
+// The site favicon: the leaves filled solid in terracotta on a clear background,
+// with no square behind them. Each leaf still has a gap cut out of the ones
+// behind it, and its vein cut out as negative space. The box is square and fits the mark's width exactly, so the wide
+// mark is as big as it can be at 16 and 32px.
+function filledMark(ink, id) {
+  const m = {
+    x: f(bounds.x - LINE),
+    y: f(bounds.y - LINE),
+    w: f(bounds.w + 2 * LINE),
+    h: f(bounds.h + 2 * LINE),
+  };
+  const mask = (name, cutout) =>
+    `<mask id="${name}" maskUnits="userSpaceOnUse" x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}">` +
+    `<rect x="${m.x}" y="${m.y}" width="${m.w}" height="${m.h}" fill="#fff"/>${cutout}</mask>`;
+  // Each leaf has its vein cut out of it, as a gap the width of LINE. The
+  // vein carries straight on back past the base, the way it was heading, so
+  // the cut goes right through the leaf's edge.
+  const [v0, v1] = VEIN;
+  const dir = [v0[0] - v1[0], v0[1] - v1[1]];
+  const len = Math.hypot(...dir);
+  const out = [v0[0] + (dir[0] / len) * 2 * LINE, v0[1] + (dir[1] / len) * 2 * LINE];
+  const throughVein = `M${pt(out)}L${pt(v0)}Q${pt(VEIN[1])} ${pt(VEIN[2])}`;
+  const vein = (i) =>
+    `<path transform="${place(i)}" d="${throughVein}" fill="none" stroke="#000" stroke-width="${f(LINE)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const leaf = (i) =>
+    `<g mask="url(#${id}-v${i})"><path transform="${place(i)}" d="${leafPath}" fill="${ink}" stroke="${ink}" stroke-width="${f(LINE)}" stroke-linejoin="round"/></g>`;
+  const cut = (i) =>
+    `<path transform="${place(i)}" d="${leafPath}" fill="#000" stroke="#000" stroke-width="${f(LINE + 2 * GAP)}" stroke-linejoin="round"/>`;
+  let defs = '';
+  for (let i = 0; i < 3; i++) defs += mask(`${id}-v${i}`, vein(i));
+  let body = leaf(0);
+  for (let i = 1; i < 3; i++) {
+    defs += mask(`${id}-${i}`, cut(i));
+    body = `<g mask="url(#${id}-${i})">${body}</g>${leaf(i)}`;
+  }
+  return `<defs>${defs}</defs>${body}`;
+}
+const favSide = bounds.w;
+const favX = bounds.x;
 const favY = bounds.y + bounds.h / 2 - favSide / 2;
 const favicon = svg(
   `${f(favX)} ${f(favY)} ${f(favSide)} ${f(favSide)}`,
-  `<rect x="${f(favX)}" y="${f(favY)}" width="${f(favSide)}" height="${f(favSide)}" rx="${f(favSide * g(4))}" fill="${OLIVE}"/>` +
-    mark([PALE], 'ddd-favicon'),
+  filledMark(TERRACOTTA, 'ddd-favicon'),
 );
 const site = process.env.OUT ?? join(out, '../../public');
 writeFileSync(join(site, 'favicon.svg'), favicon);

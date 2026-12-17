@@ -147,6 +147,86 @@ function animateWorm(worm: SVGSVGElement) {
   };
 }
 
+// The bee flies along its dotted path, which fills in behind it. Scrolling
+// carries it from the start of the path to its resting place at the end;
+// hovering sends it back to the start to fly the path again.
+function animateBee(bee: SVGSVGElement) {
+  const body = bee.querySelector<SVGGElement>('.bee-body')!;
+  const wings = bee.querySelectorAll('.bee-wing');
+  const trail = bee.querySelector<SVGPathElement>('.bee-trail')!;
+  const reveal = bee.querySelector<SVGPathElement>('.bee-trail-reveal')!;
+  const route = MotionPathPlugin.cacheRawPathMeasurements(
+    MotionPathPlugin.getRawPath(trail),
+  );
+  const length = trail.getTotalLength();
+  // Where the bee is drawn: the end of the path, sting first
+  const rest = MotionPathPlugin.getPositionOnPath(route, 1, true) as {
+    x: number;
+    y: number;
+    angle: number;
+  };
+  const flight = { scroll: 0, hover: 1 };
+
+  // Turn and scale the bee about its sting. Set once, before it moves: GSAP
+  // shifts an element to make up for an origin that changes after it moves.
+  gsap.set(body, { svgOrigin: `${rest.x} ${rest.y}` });
+  reveal.style.strokeDasharray = `${length} ${length}`;
+  function render() {
+    const t = flight.scroll * flight.hover;
+    const at = MotionPathPlugin.getPositionOnPath(
+      route,
+      t,
+      true,
+    ) as typeof rest;
+    gsap.set(body, {
+      x: at.x - rest.x,
+      y: at.y - rest.y,
+      rotation: at.angle - rest.angle,
+    });
+    reveal.style.strokeDashoffset = String(length * (1 - t));
+  }
+  const flap = (repeat: number, duration: number) => ({
+    scaleY: 0.45,
+    transformOrigin: '50% 100%',
+    ease: 'sine.inOut',
+    duration,
+    repeat,
+    yoyo: true,
+  });
+
+  gsap
+    .timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: bee, start: 'top 100%', end: 'top 30%', scrub },
+    })
+    .to(flight, { scroll: 1, duration: 1, onUpdate: render }, 0)
+    .to(wings, flap(9, 0.1), 0);
+
+  // Out of sight at its resting place, then in again at the start of the path
+  const replay = gsap
+    .timeline({ paused: true })
+    .to(body, { scale: 0, duration: 0.16, ease: 'back.in(2)' })
+    .set(flight, { hover: 0, onComplete: render })
+    .to(body, { scale: 1, duration: 0.22, ease: 'back.out(2)' })
+    .to(
+      flight,
+      { hover: 1, duration: 1.9, ease: 'sine.inOut', onUpdate: render },
+      '<',
+    )
+    .to(wings, flap(19, 0.05), '<');
+
+  function fly(event: PointerEvent) {
+    if (event.pointerType !== 'touch' && !replay.isActive()) replay.restart();
+  }
+  body.addEventListener('pointerenter', fly);
+  return () => {
+    body.removeEventListener('pointerenter', fly);
+    gsap.set(body, { clearProps: 'all' });
+    reveal.style.strokeDasharray = '';
+    reveal.style.strokeDashoffset = '';
+  };
+}
+
 const media = gsap.matchMedia();
 media.add('(prefers-reduced-motion: no-preference)', () => {
   const hero = document.querySelector<HTMLElement>('.hero')!;
@@ -154,6 +234,10 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
   const resetWorms = Array.from(
     document.querySelectorAll<SVGSVGElement>('.worm'),
     animateWorm,
+  );
+  const resetBees = Array.from(
+    document.querySelectorAll<SVGSVGElement>('.bee'),
+    animateBee,
   );
 
   document.querySelectorAll('[data-scroll-rise]').forEach((section) => {
@@ -187,22 +271,6 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
       trigger: '.services',
       start: 'top 94%',
       end: 'top 28%',
-      scrub,
-    },
-  });
-
-  gsap.to('.bee-body', {
-    transformOrigin: 'center',
-    keyframes: {
-      x: [0, -10, 4, 24, 16],
-      y: [0, -7, 3, -19, -9],
-      rotation: [0, -6, 8, -10, 0],
-      easeEach: 'sine.inOut',
-    },
-    scrollTrigger: {
-      trigger: '.section-heading',
-      start: 'top 100%',
-      end: 'top 24%',
       scrub,
     },
   });
@@ -242,5 +310,6 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
   return () => {
     resetHero();
     resetWorms.forEach((reset) => reset());
+    resetBees.forEach((reset) => reset());
   };
 });

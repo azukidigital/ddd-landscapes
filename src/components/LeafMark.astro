@@ -1,0 +1,32 @@
+---
+// A single D-leaf from the logo: the front leaf of the mark, cut out of the
+// generated file so it stays in step with the logo. Drawn in currentColor.
+import svg from '../../design/logo/mark-mono.svg?raw';
+
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+
+// The front leaf is the last group in the mark, and the only one no other
+// leaf overlaps, so it needs no mask. Move it back to the origin.
+const front = svg
+  .match(/<g transform="translate\(([\d.]+) 0\)[^>]*>.*?<\/g>/g)!
+  .at(-1)!;
+const offset = +front.match(/translate\(([\d.]+) 0\)/)![1];
+const leaf = front.replace(/translate\([\d.]+ 0\)/, 'translate(0 0)');
+
+// The mark's viewBox, trimmed to the width of one leaf
+const [x, y, width, height] = svg
+  .match(/viewBox="([^"]+)"/)![1]
+  .split(' ')
+  .map(Number);
+const viewBox = [x, y, width - offset, height].join(' ');
+---
+
+<svg
+  class:list={['leaf-mark', className]}
+  viewBox={viewBox}
+  aria-hidden="true"
+  set:html={leaf}
+/>

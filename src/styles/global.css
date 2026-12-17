@@ -118,7 +118,7 @@ a:focus-visible {
 .text-link:hover {
   color: var(--terracotta);
 }
-.header-phone {
+.header-quote {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -133,7 +133,7 @@ a:focus-visible {
     transform 0.15s,
     box-shadow 0.15s;
 }
-.header-phone:hover {
+.header-quote:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 0 var(--walnut);
 }
@@ -266,62 +266,79 @@ h1 {
   margin-top: 34px;
 }
 
-/* Sections alternate: walnut, lime, walnut, lime */
+/* Sections alternate soil (walnut) and lime, with a mud edge below each
+   soil section and a grass edge above it */
 .section {
   padding: 100px 0;
 }
-.intro,
-.local-band {
+.section-soil {
+  position: relative;
   background: var(--walnut);
   color: var(--paper);
 }
-.intro h2 em,
-.local h2 em {
+.section-soil h2 em,
+.section-soil .eyebrow-mark {
   color: var(--lime);
 }
-.intro .eyebrow-mark,
-.local .eyebrow-mark {
-  color: var(--lime);
+.section-soil p,
+.section-soil .section-heading > p {
+  color: var(--on-walnut);
 }
 .intro {
   position: relative;
   margin-top: -2px; /* cover the seam under the hero's walnut hill */
   padding-top: 40px;
 }
-.section h2,
-.local h2 {
+.intro-name-highlight {
+  color: var(--terracotta);
+}
+.section h2 {
   font-size: clamp(40px, 4.4vw, 60px);
   line-height: 1.08;
   margin: 18px 0 0;
 }
+/* Text on the left, photo on the right: Where we work, mirrored */
 .intro-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 100px;
+  align-items: center;
+  gap: 80px;
+}
+.team-photo-placeholder,
+.work-photo-placeholder {
+  display: grid;
+  place-content: center;
+  border: 2px dashed var(--olive-pale);
+  color: var(--on-walnut);
+}
+.team-photo-placeholder {
+  justify-items: center;
+  gap: 10px;
+  aspect-ratio: 4 / 3.4; /* the same shape as the Where we work photo */
+  border-radius: var(--radius-l);
+  background: var(--walnut-dark);
+  font-weight: 800;
+  rotate: 2deg;
 }
 .intro-copy {
-  padding-top: 20px;
   max-width: 500px;
+  margin-top: 26px;
 }
 .intro-copy p,
 .contact p {
   font-size: 18px;
   line-height: 1.75;
+}
+.contact p {
   color: var(--muted);
 }
-.intro-copy p {
-  color: var(--on-walnut);
-}
 .intro-copy p:first-child {
+  margin-bottom: 18px;
   color: var(--paper);
   font-size: 22px;
   font-weight: 800;
   line-height: 1.5;
 }
-.intro-copy .text-link {
-  margin-top: 10px;
-}
-
 /* Section edges */
 .edge {
   display: block;
@@ -353,9 +370,6 @@ h1 {
   pointer-events: none;
 }
 /* Worms in the soil sections, tucked into the empty corners */
-.local-band {
-  position: relative;
-}
 .worm {
   position: absolute;
   width: 84px;
@@ -367,12 +381,17 @@ h1 {
 }
 .worm-intro-b {
   right: 4%;
-  top: 34px;
+  bottom: 28px;
   width: 64px;
 }
 .worm-local {
   right: 6%;
   bottom: 50px;
+}
+.worm-work {
+  left: 5%;
+  top: 40px;
+  width: 70px;
 }
 @media (max-width: 750px) {
   .worm-intro-a {
@@ -385,6 +404,11 @@ h1 {
   }
   .worm-local {
     bottom: 20px;
+  }
+  .worm-work {
+    left: auto;
+    right: 20px;
+    top: 24px;
   }
 }
 /* A mirrored copy, so the two soil edges don't look the same */
@@ -412,6 +436,7 @@ h1 {
   color: var(--muted);
 }
 .service-grid {
+  position: relative; /* for the bee */
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
@@ -438,13 +463,18 @@ h1 {
 .service-card-slot:nth-child(2) .service-card {
   box-shadow: 8px 8px 0 var(--olive);
 }
-/* A bee buzzing above the third card; on phones, where the cards stack,
-   it sits at the top right of the section instead */
+/* A bee buzzing above the third card. It belongs to the grid, not the card,
+   so it stays put while the card rises and tilts. On phones, where the cards
+   stack, it sits at the top right of the section instead. */
 .bee {
   position: absolute;
   height: auto;
   overflow: visible;
   pointer-events: none;
+}
+/* The bee itself can be hovered, to send it round its path again */
+.bee-body {
+  pointer-events: auto;
 }
 .card-bee {
   top: -190px;
@@ -510,13 +540,15 @@ h1 {
   color: var(--walnut);
 }
 
-/* Local */
+/* Where we work */
 .local {
+  padding-top: 60px; /* the grass edge above already gives it room */
+}
+.local-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 80px;
-  padding: 60px 0 100px;
 }
 .local-frame {
   transform: rotate(-2deg);
@@ -534,7 +566,6 @@ h1 {
 }
 .local-content p {
   max-width: 450px;
-  color: var(--on-walnut);
   font-size: 18px;
   line-height: 1.7;
   margin: 22px 0;
@@ -560,6 +591,201 @@ h1 {
   background: var(--terracotta);
   color: var(--paper);
   stroke-width: 3;
+}
+
+/* Reviews: paper cards like the service cards, each stuck on at a slight
+   angle with its own coloured edge */
+.reviews {
+  padding-top: 70px; /* the mud edge above already gives it room */
+}
+.review-controls:not([hidden]) {
+  display: flex;
+  gap: 12px;
+}
+.review-controls .button {
+  min-height: 48px;
+  width: 48px;
+  padding: 0;
+  cursor: pointer;
+}
+.review-controls button[aria-disabled='true'] {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: var(--lift);
+}
+.review-track {
+  --review-gap: 28px;
+
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2 * var(--review-gap)) / 3);
+  gap: var(--review-gap);
+  overflow-x: auto;
+  /* room for the tilt, hover lift and coloured edge, which the scroll
+     area would otherwise clip */
+  padding: 14px 16px 22px 8px;
+  margin: -14px -16px 0 -8px;
+  scroll-padding-left: 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.review-track::-webkit-scrollbar {
+  display: none;
+}
+.review-controls button:focus-visible,
+.review-track:focus-visible {
+  outline: 3px solid var(--terracotta);
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .review-track {
+    scroll-behavior: smooth;
+  }
+}
+.review-card {
+  --review-edge: var(--terracotta);
+  --review-tilt: -1deg;
+
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-height: 290px;
+  margin: 0;
+  padding: 26px;
+  border: var(--line);
+  border-radius: var(--radius-m);
+  background: var(--paper);
+  color: var(--walnut);
+  box-shadow: 8px 8px 0 var(--review-edge);
+  rotate: var(--review-tilt);
+  scroll-snap-align: start;
+  transition:
+    transform 0.2s,
+    rotate 0.2s;
+}
+.review-card:nth-child(3n + 2) {
+  --review-edge: var(--olive);
+  --review-tilt: 0.8deg;
+}
+.review-card:nth-child(3n) {
+  --review-edge: var(--walnut);
+  --review-tilt: -0.4deg;
+}
+.review-card:hover {
+  transform: translateY(-4px);
+  rotate: 0deg;
+}
+.review-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+/* The quote mark sits in a round badge, like the service icons */
+.review-quote-mark {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--terracotta);
+  color: var(--paper);
+  rotate: -8deg;
+  transition: rotate 0.3s;
+}
+/* Lucide's quote is a closing mark: turned round, it opens the quote */
+.review-quote-mark svg {
+  rotate: 180deg;
+}
+.review-card:hover .review-quote-mark {
+  rotate: 6deg;
+}
+.review-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 2px solid var(--walnut);
+  border-radius: 999px;
+  background: var(--lime);
+  font-size: 14px;
+  font-weight: 900;
+  rotate: 3deg;
+}
+.review-stamp svg {
+  color: var(--terracotta);
+  fill: var(--terracotta);
+}
+.review-card blockquote {
+  margin: 0;
+}
+.review-card blockquote p {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.review-card blockquote p::first-letter {
+  text-transform: uppercase;
+}
+.review-card figcaption {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 2px dashed var(--olive-pale);
+  font-size: 15px;
+  font-weight: 800;
+}
+.review-work {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.review-work .leaf-mark {
+  width: auto;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--olive);
+}
+.review-card figcaption a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 700;
+}
+.review-card figcaption a:hover {
+  color: var(--terracotta);
+}
+.review-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-top: 30px;
+}
+
+/* Recent work */
+.work-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+.work-gallery figure {
+  margin: 0;
+}
+.work-photo-placeholder {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--radius-l);
+  background: var(--walnut-dark);
+}
+.work-gallery figcaption {
+  margin-top: 12px;
+  font-size: 17px;
+  font-weight: 800;
 }
 
 /* Contact */
@@ -622,18 +848,22 @@ footer {
   display: none;
 }
 @media (max-width: 900px) {
-  /* The cards stack, so the trail no longer lands on one */
+  .header nav {
+    gap: 20px;
+  }
   .boot-trail {
     display: none;
   }
-  .local {
+  .intro-grid,
+  .local-grid {
     grid-template-columns: 1fr;
+    gap: 50px;
   }
   .hero {
     padding-bottom: 300px;
   }
-  .local {
-    gap: 50px;
+  .review-track {
+    grid-auto-columns: calc((100% - var(--review-gap)) / 2);
   }
 }
 @media (max-width: 750px) {
@@ -656,7 +886,7 @@ footer {
     padding-bottom: 400px;
   }
 
-  .header-phone {
+  .header-quote {
     font-size: 13px;
     padding: 8px 12px;
   }
@@ -669,13 +899,6 @@ footer {
   .section {
     padding: 70px 0;
   }
-  .intro-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-  }
-  .intro-copy {
-    padding: 0;
-  }
   .section-heading {
     display: block;
   }
@@ -685,6 +908,24 @@ footer {
   .service-grid {
     grid-template-columns: 1fr;
     gap: 24px;
+  }
+  .review-controls {
+    margin-top: 18px;
+  }
+  .review-track {
+    --review-gap: 20px;
+
+    grid-auto-columns: 100%;
+  }
+  .work-gallery {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .review-card blockquote p {
+    font-size: 22px;
+  }
+  .review-card {
+    min-height: 0;
   }
   .service-card {
     min-height: 0;
@@ -711,14 +952,14 @@ footer {
 }
 
 /* On walnut, buttons use a darker edge so it still shows */
-.local-band .button {
+.section-soil .button {
   border-color: var(--walnut-dark);
   box-shadow: 0 5px 0 var(--walnut-dark);
 }
-.local-band .button:hover {
+.section-soil .button:hover {
   box-shadow: 0 7px 0 var(--walnut-dark);
 }
-.local-band .button:active {
+.section-soil .button:active {
   box-shadow: 0 1px 0 var(--walnut-dark);
 }
 
@@ -727,19 +968,22 @@ footer {
     scroll-behavior: auto;
   }
 
-  .header-phone,
+  .header-quote,
   .button,
   .service-card,
   .service-icon-art,
+  .review-card,
+  .review-quote-mark,
   .text-link {
     transition: none;
   }
 
-  .header-phone:hover,
+  .header-quote:hover,
   .button:hover,
   .button:active,
   .service-card:hover,
-  .service-card:hover .service-icon-art {
+  .service-card:hover .service-icon-art,
+  .review-card:hover {
     transform: none;
   }
 }

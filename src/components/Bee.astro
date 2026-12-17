@@ -1,10 +1,15 @@
 ---
 // A little bee with a dotted flight path looping behind it, drawn in the
 // same outlined style as the rest of the site. Position it with the class.
+// The bee flies along the path (scroll-motion.ts), and a mask reveals the
+// dots behind it, so each bee on a page needs its own id.
 interface Props {
+  id: string;
   class?: string;
 }
-const { class: className = '' } = Astro.props;
+const { id, class: className = '' } = Astro.props;
+const flightPath =
+  'M6 52C22 64 40 60 40 46C40 34 24 34 28 46C32 58 60 58 82 44';
 ---
 
 <svg
@@ -16,15 +21,27 @@ const { class: className = '' } = Astro.props;
   stroke-linecap="round"
   stroke-linejoin="round"
 >
+  <mask id={`${id}-trail`} maskUnits="userSpaceOnUse">
+    <path
+      class="bee-trail-reveal"
+      d={flightPath}
+      fill="none"
+      stroke="#fff"
+      stroke-width="10"
+    ></path>
+  </mask>
   <!-- flight path -->
   <path
-    d="M6 52C22 64 40 60 40 46C40 34 24 34 28 46C32 58 60 58 82 44"
+    class="bee-trail"
+    d={flightPath}
     fill="none"
     stroke-dasharray="1 8"
+    mask={`url(#${id}-trail)`}
   ></path>
   <g class="bee-body">
     <!-- wings -->
     <ellipse
+      class="bee-wing"
       cx="104"
       cy="18"
       rx="11"
@@ -33,6 +50,7 @@ const { class: className = '' } = Astro.props;
       fill="var(--paper)"
     ></ellipse>
     <ellipse
+      class="bee-wing"
       cx="118"
       cy="20"
       rx="9"
