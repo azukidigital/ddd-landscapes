@@ -19,7 +19,7 @@ for (let x = -10, i = 0; x < W + 40; i++) {
   preserveAspectRatio="xMidYMax slice"
   aria-hidden="true"
 >
-  <g stroke="var(--walnut)" stroke-width="6" fill="var(--walnut)">
+  <g stroke="var(--walnut)" stroke-width="4.5" fill="var(--walnut)">
     {bushes.map(([cx, cy, r]) => (
       <circle cx={cx} cy={cy} r={r} />
     ))}
@@ -30,7 +30,12 @@ for (let x = -10, i = 0; x < W + 40; i++) {
     ))}
     <rect x="-20" y="60" width={W + 40} height="44"></rect>
   </g>
-  <g fill="none" stroke="var(--walnut)" stroke-width="3" stroke-linecap="round">
+  <g
+    fill="none"
+    stroke="var(--walnut)"
+    stroke-width="2.25"
+    stroke-linecap="round"
+  >
     {bushes
       .filter((_, i) => i % 2 === 0)
       .map(([cx, cy, r]) => (

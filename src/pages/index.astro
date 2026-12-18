@@ -11,6 +11,7 @@ import {
   Mail,
   Menu,
   Moon,
+  Phone,
   Quote,
   Star,
   Sun,
@@ -26,40 +27,56 @@ import HedgeEdge from '../components/HedgeEdge.astro';
 import HeroScene from '../components/HeroScene.astro';
 import LeafMark from '../components/LeafMark.astro';
 import LogoMark from '../components/LogoMark.astro';
-import MudEdge from '../components/MudEdge.astro';
-import ServiceIcon from '../components/ServiceIcon.astro';
 import Snail from '../components/Snail.astro';
-import Worm from '../components/Worm.astro';
 import { Image, getImage } from 'astro:assets';
+import afterLawnByFence from '../assets/work/after-lawn-by-fence.jpg';
+import beforeLawnAndGabion from '../assets/work/before-lawn-and-gabion.jpg';
+import beforeLawnByFence from '../assets/work/before-lawn-by-fence.jpg';
 import curvedSteps from '../assets/work/curved-steps.jpg';
 import decking from '../assets/work/decking.jpg';
+import deckingThroughDoors from '../assets/work/decking-through-doors.jpg';
 import fence from '../assets/work/fence.jpg';
+import flowerBedsAndPath from '../assets/work/flower-beds-and-path.jpg';
+import gravelDriveAndHedge from '../assets/work/gravel-drive-and-hedge.jpg';
+import lawnAndSleeperBeds from '../assets/work/lawn-and-sleeper-beds.jpg';
 import newLawn from '../assets/work/new-lawn.jpg';
 import patioAndGardenRoom from '../assets/work/patio-and-garden-room.jpg';
 import patioAndLawn from '../assets/work/patio-and-lawn.jpg';
 import patioAndTurf from '../assets/work/patio-and-turf.jpg';
+import patioSeatingArea from '../assets/work/patio-seating-area.jpg';
+import picketFence from '../assets/work/picket-fence.jpg';
+import turfAndPatio from '../assets/work/turf-and-patio.jpg';
 import '../styles/global.css';
 
+// What we do, as on Dave's business card, each with a photo of the work.
+// The photos are from DDD Landscapes' Nextdoor pages, and none of them is
+// used again further down.
 const services = [
   {
-    number: '01',
-    icon: 'maintenance',
+    photo: flowerBedsAndPath,
+    alt: 'Stepping stones through freshly dug flower beds, with pink hydrangeas',
     title: 'Garden maintenance',
     text: 'One-off tidy-ups and regular visits for grass cutting, hedge cutting, weeding, tidying flower beds and clearing overgrown gardens.',
   },
   {
-    number: '02',
-    icon: 'fencing',
+    photo: fence,
+    alt: 'A new close-board fence topped with curved trellis',
     title: 'Fencing',
     text: 'We put up new garden fences and repair existing ones. Get in touch if you only need a small repair, too.',
   },
   {
-    number: '03',
-    icon: 'patio',
-    title: 'Patios & landscaping',
-    text: 'Patios, slab laying, decking, raised beds and turfing. We can also help you plan and carry out smaller garden improvements.',
+    photo: deckingThroughDoors,
+    alt: 'New grey decking and lawn, seen through open patio doors',
+    title: 'Decking',
+    text: 'New decking built to suit your garden, and repairs to existing decks.',
   },
-] as const;
+  {
+    photo: lawnAndSleeperBeds,
+    alt: 'A new lawn with sleeper-edged beds and a dark-stained fence',
+    title: 'Patios & turfing',
+    text: 'Patios, slab laying, new lawns and raised beds. We can also help you plan and carry out smaller garden improvements.',
+  },
+];
 
 const reviewSources = {
   Checkatrade: 'https://www.checkatrade.com/trades/dddlandscapes',
@@ -111,43 +128,94 @@ const reviews = [
   },
 ] as const;
 
-// Project photos, from DDD Landscapes' Nextdoor pages
-const recentWork = [
-  {
-    src: patioAndTurf,
-    caption: 'Patio and new lawn',
-    alt: 'A long grey-slab patio with benches, leading to a new lawn between fences',
-  },
-  {
-    src: curvedSteps,
-    caption: 'Curved steps and patio',
-    alt: 'Curved stone steps up from a patio, between low brick walls',
-  },
-  {
-    src: fence,
-    caption: 'Fencing with trellis top',
-    alt: 'A new close-board fence topped with curved trellis',
-  },
-  {
-    src: decking,
-    caption: 'Decking',
-    alt: 'Dark decking outside a garden room, with a painted fence behind',
-  },
-  {
-    src: patioAndGardenRoom,
-    caption: 'Patio and lawn',
-    alt: 'A wide pale patio and lawn leading up to a garden room',
-  },
-  {
-    src: newLawn,
-    caption: 'Turfing and gravel borders',
-    alt: 'A freshly laid lawn with gravel borders edged in brick',
-  },
-];
+// Project photos, from DDD Landscapes' Nextdoor pages. Each also gets a
+// large copy, which opens over the page when tapped (lightbox.ts).
+const large = async (src: ImageMetadata) =>
+  (await getImage({ src, width: 1600, format: 'webp' })).src;
+const recentWork = await Promise.all(
+  [
+    {
+      src: patioAndTurf,
+      caption: 'Patio and new lawn',
+      alt: 'A long grey-slab patio with benches, leading to a new lawn between fences',
+    },
+    {
+      src: picketFence,
+      caption: 'Picket fence',
+      alt: 'A new picket fence round a gravelled front garden',
+    },
+    {
+      src: curvedSteps,
+      caption: 'Curved steps and patio',
+      alt: 'Curved stone steps up from a patio, between low brick walls',
+    },
+    {
+      src: patioSeatingArea,
+      caption: 'Patio seating area',
+      alt: 'A pale grey patio with a rattan corner sofa, next to a lawn',
+    },
+    {
+      src: decking,
+      caption: 'Decking',
+      alt: 'Dark decking outside a garden room, with a painted fence behind',
+    },
+    {
+      src: gravelDriveAndHedge,
+      caption: 'Gravel drive and borders',
+      alt: 'A curving gravel drive edged with dark kerbs, beside a border and a clipped hedge',
+    },
+    {
+      src: patioAndGardenRoom,
+      caption: 'Patio and lawn',
+      alt: 'A wide pale patio and lawn leading up to a garden room',
+    },
+    {
+      src: newLawn,
+      caption: 'Turfing and gravel borders',
+      alt: 'A freshly laid lawn with gravel borders edged in brick',
+    },
+  ].map(async (photo) => ({ ...photo, full: await large(photo.src) })),
+);
+// The same patch of garden before and after we worked on it
+const beforeAndAfter = await Promise.all(
+  [
+    {
+      caption: 'New lawn beside a patio',
+      before: {
+        src: beforeLawnAndGabion,
+        alt: 'Before: bare, levelled ground ready for turf, between a patio and a gabion wall',
+      },
+      after: {
+        src: turfAndPatio,
+        alt: 'After: the same garden with a freshly laid lawn',
+      },
+    },
+    {
+      caption: 'New lawn along a fence',
+      before: {
+        src: beforeLawnByFence,
+        alt: 'Before: raking the ground level along a fence, ready for turf',
+      },
+      after: {
+        src: afterLawnByFence,
+        alt: 'After: the same strip of garden, newly turfed',
+      },
+    },
+  ].map(async ({ caption, before, after }) => ({
+    caption,
+    photos: [
+      { label: 'Before', ...before, full: await large(before.src) },
+      { label: 'After', ...after, full: await large(after.src) },
+    ],
+  })),
+);
 
 const site = Astro.site;
 const enquiryEmail =
-  import.meta.env.PUBLIC_ENQUIRY_EMAIL?.trim() || 'dancingdave60@gmail.com';
+  import.meta.env.PUBLIC_ENQUIRY_EMAIL?.trim() || 'dddlandscapingltd@gmail.com';
+const contactPhone = '07955360967';
+const contactPhoneDisplay = '07955 360967';
+const contactPhoneInternational = `+44${contactPhone.slice(1)}`;
 const enquirySubject = 'Garden enquiry for DDD Landscapes';
 const enquiryBody = [
   'Town or postcode:',
@@ -155,8 +223,7 @@ const enquiryBody = [
   'A little about the job:',
   'Your name:',
 ].join('\r\n\r\n');
-// The Tally form's id (tally.so/r/<id>). Until one is set, the contact
-// section offers the email link instead.
+// The Tally form's id (tally.so/r/<id>). Without it, the enquiry button opens email.
 const tallyFormId = import.meta.env.PUBLIC_TALLY_FORM_ID?.trim();
 const tallyEmbed =
   tallyFormId &&
@@ -185,6 +252,7 @@ const businessData = {
   ...(pageUrl && { url: pageUrl, '@id': `${pageUrl}#business` }),
   ...(shareImageUrl && { image: shareImageUrl }),
   email: enquiryEmail,
+  telephone: contactPhoneInternational,
   foundingDate: '2019',
   address: {
     '@type': 'PostalAddress',
@@ -268,7 +336,7 @@ const businessData = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Nunito:wght@400;600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&family=Source+Sans+3:wght@400;600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -302,6 +370,16 @@ const businessData = {
                 <Moon class="icon-moon" size={18} aria-hidden="true" />
                 <Sun class="icon-sun" size={18} aria-hidden="true" />
               </button>
+              <!-- The number shows where there's room; otherwise just the
+                   phone icon, named for screen readers -->
+              <a
+                class="header-call"
+                href={`tel:${contactPhoneInternational}`}
+                aria-label={`Call us on ${contactPhoneDisplay}`}
+              >
+                <Phone size={16} aria-hidden="true" />
+                <span class="call-number">{contactPhoneDisplay}</span>
+              </a>
               <a class="header-quote" href="#contact">
                 <Mail size={16} />
                 <span class="quote-long">Get a free quote</span>
@@ -370,14 +448,15 @@ const businessData = {
             <HeroScene />
             <div class="container hero-grid">
               <div class="hero-content">
+                <p class="hero-tagline">Good gardens. Good people.</p>
                 <h1>
-                  Good gardens.
+                  Cambridge Gardens
                   <br />
-                  <em>Good people.</em>
+                  and Landscapes
                 </h1>
                 <p>
-                  Family-run gardening and landscaping around Cambridge, from
-                  one-off tidy-ups and regular visits to bigger garden projects.
+                  Family-run garden care, fencing and patios, from one‑off
+                  tidy-ups and regular visits to bigger garden projects.
                 </p>
                 <div class="hero-actions">
                   <a class="button button-primary" href="#contact">
@@ -426,21 +505,26 @@ const businessData = {
                 </div>
               </div>
               <div class="service-grid">
-                {services.map(({ number, icon, title, text }) => (
+                {services.map(({ photo, alt, title, text }) => (
                   <div class="service-card-slot">
                     <article class="service-card">
-                      <div class="card-top">
-                        <ServiceIcon name={icon} />
-                        <span>{number} / 03</span>
+                      <Image
+                        class="service-photo"
+                        src={photo}
+                        alt={alt}
+                        widths={[400, 600, 800]}
+                        sizes="(max-width: 750px) calc(100vw - 40px), (max-width: 1100px) 45vw, 290px"
+                      />
+                      <div class="service-body">
+                        <h3>{title}</h3>
+                        <p>{text}</p>
+                        <a
+                          href="#contact"
+                          aria-label={`Ask about ${title.toLowerCase()}`}
+                        >
+                          Let’s discuss <ArrowRight size={16} />
+                        </a>
                       </div>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                      <a
-                        href="#contact"
-                        aria-label={`Ask about ${title.toLowerCase()}`}
-                      >
-                        Let’s discuss <ArrowRight size={16} />
-                      </a>
                     </article>
                   </div>
                 ))}
@@ -448,13 +532,8 @@ const businessData = {
               <p class="services-motto">Down to earth, from the ground up.</p>
             </div>
           </section>
-          <MudEdge>
-            <Worm class="worm-mud-left" />
-            <Worm class="worm-mud-right" flip />
-          </MudEdge>
           <section class="intro section" id="about">
             <div class="container intro-grid">
-              <BootTrail />
               <Bee id="bee-about" class="about-bee" />
               <div data-scroll-rise>
                 <div class="eyebrow">
@@ -513,9 +592,9 @@ const businessData = {
                   Personal touch.
                 </h2>
                 <p>
-                  We’re based in Burwell and work in Cambridge and the
-                  surrounding villages. A little further afield? Get in touch
-                  and we’ll let you know if we can help.
+                  We work in Cambridge and the surrounding villages. A little
+                  further afield? Get in touch and we’ll let you know if we can
+                  help.
                 </p>
                 <ul>
                   <li>
@@ -540,9 +619,6 @@ const businessData = {
               </div>
             </div>
           </section>
-          <MudEdge flip>
-            <Worm class="worm-mud-right" />
-          </MudEdge>
           <section
             class="reviews section"
             id="reviews"
@@ -643,7 +719,32 @@ const businessData = {
             id="work"
             aria-labelledby="recent-work-heading"
           >
-            <div class="container">
+            <div class="container work-container">
+              <!-- Muddy boots walking off from beside the heading and down
+                   under the photos, then the before and afters, in the
+                   container's coordinates at 1200 wide. They cross the gaps
+                   clear of the captions. -->
+              <BootTrail
+                id="boots"
+                width={1200}
+                height={1610}
+                walk={[
+                  [350, 96],
+                  [640, 20],
+                  [860, 110],
+                  [870, 330],
+                  [880, 520],
+                  [880, 560],
+                  [860, 640],
+                  [830, 800],
+                  [760, 980],
+                  [700, 1070],
+                  [650, 1150],
+                  [610, 1300],
+                  [600, 1480],
+                ]}
+                steps={24}
+              />
               <div class="section-heading" data-scroll-rise>
                 <div>
                   <div class="eyebrow">
@@ -665,17 +766,60 @@ const businessData = {
                 </a>
               </div>
               <div class="work-gallery">
-                {recentWork.map(({ src, caption, alt }) => (
+                {recentWork.map(({ src, caption, alt, full }) => (
                   <figure>
-                    <Image
-                      src={src}
-                      alt={alt}
-                      widths={[400, 600, 800]}
-                      sizes="(max-width: 750px) 50vw, 380px"
-                    />
+                    <a
+                      class="work-photo"
+                      href={full}
+                      data-lightbox
+                      data-caption={caption}
+                    >
+                      <Image
+                        src={src}
+                        alt={alt}
+                        widths={[400, 600, 800]}
+                        sizes="(max-width: 900px) 50vw, 300px"
+                      />
+                    </a>
                     <figcaption>{caption}</figcaption>
                   </figure>
                 ))}
+              </div>
+              <div class="before-after">
+                <h3>Before and after</h3>
+                <div class="before-after-grid">
+                  {beforeAndAfter.map(({ caption, photos }) => (
+                    <figure>
+                      <div class="before-after-photos">
+                        {photos.map(({ label, src, alt, full }) => (
+                          <a
+                            class="work-photo"
+                            href={full}
+                            data-lightbox
+                            data-caption={`${label}: ${caption.toLowerCase()}`}
+                          >
+                            <Image
+                              src={src}
+                              alt={alt}
+                              widths={[300, 450, 600]}
+                              sizes="(max-width: 900px) 45vw, 280px"
+                            />
+                            <span
+                              class:list={[
+                                'before-after-label',
+                                label.toLowerCase(),
+                              ]}
+                              aria-hidden="true"
+                            >
+                              {label}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                      <figcaption>{caption}</figcaption>
+                    </figure>
+                  ))}
+                </div>
               </div>
               <p class="work-more">
                 <a class="text-link" href={reviewSources.Nextdoor}>
@@ -685,9 +829,6 @@ const businessData = {
               </p>
             </div>
           </section>
-          <MudEdge seed={5113}>
-            <Worm class="worm-mud-left" flip />
-          </MudEdge>
           <section class="contact section" id="contact">
             <div class="container contact-inner">
               <div data-scroll-rise>
@@ -701,35 +842,50 @@ const businessData = {
                   your garden.
                 </h2>
                 {tallyEmbed ? (
-                  <>
-                    <p>
-                      Fill in the form for a free quote. Tell us your town or
-                      postcode and a little about the work you’d like done.
-                      Michela will get back to you and can arrange a visit from
-                      Dave.
-                    </p>
-                    <p class="contact-email">
-                      Prefer email? Write to{' '}
-                      <a href={enquiryLink}>{enquiryEmail}</a>, and feel free to
-                      attach photos.
-                    </p>
-                  </>
+                  <p>
+                    Fill in the form for a free quote. Tell us your town or
+                    postcode and a little about the work you’d like done.
+                    Michela will get back to you and can arrange a visit from
+                    Dave.
+                  </p>
                 ) : (
-                  <>
-                    <p>
-                      Email us for a free quote. Tell us your town or postcode
-                      and a little about the work you’d like done. Photos are
-                      welcome. Michela will get back to you and can arrange a
-                      visit from Dave.
-                    </p>
-                    <div class="contact-actions">
-                      <a class="button button-primary" href={enquiryLink}>
-                        <Mail size={17} /> Email your enquiry
-                      </a>
-                      <span>{enquiryEmail}</span>
-                    </div>
-                  </>
+                  <p>
+                    Call or email us for a free quote. Tell us your town or
+                    postcode and a little about the work you’d like done.
+                    Michela will get back to you and can arrange a visit from
+                    Dave.
+                  </p>
                 )}
+                {tallyEmbed && (
+                  <p class="contact-or">Or call or email us directly:</p>
+                )}
+                <div class="contact-buttons">
+                  <a
+                    class="button button-primary contact-button"
+                    href={`tel:${contactPhoneInternational}`}
+                  >
+                    <Phone size={22} aria-hidden="true" />
+                    <span>
+                      <span class="contact-button-label">Call us</span>
+                      <span class="contact-button-value">
+                        {contactPhoneDisplay}
+                      </span>
+                    </span>
+                  </a>
+                  <a
+                    class="button contact-button contact-button-email"
+                    href={enquiryLink}
+                  >
+                    <Mail size={22} aria-hidden="true" />
+                    <span>
+                      <span class="contact-button-label">Email us</span>
+                      <span class="contact-button-value">{enquiryEmail}</span>
+                    </span>
+                  </a>
+                </div>
+                <p class="contact-details">
+                  Photos of your garden are welcome by email.
+                </p>
               </div>
               {tallyEmbed ? (
                 <div class="contact-form">
@@ -767,6 +923,43 @@ const businessData = {
     </div>
     <!-- Outside the smoothed page, so it stays put. Shown once the hero has
          gone (back-to-top.ts); smooth-scroll.ts glides it up. -->
+    <!-- Our work's photos, opened large (lightbox.ts) -->
+    <!-- tabindex: lightbox.ts focuses the dialog itself when it opens -->
+    <dialog
+      class="lightbox"
+      aria-label="Photo"
+      tabindex="-1"
+      data-lightbox-dialog
+    >
+      <figure>
+        <img alt="" />
+        <figcaption></figcaption>
+      </figure>
+      <button
+        class="lightbox-button lightbox-close"
+        type="button"
+        aria-label="Close"
+        data-lightbox-close
+      >
+        <X size={24} aria-hidden="true" />
+      </button>
+      <button
+        class="lightbox-button lightbox-previous"
+        type="button"
+        aria-label="Previous photo"
+        data-lightbox-previous
+      >
+        <ArrowLeft size={24} aria-hidden="true" />
+      </button>
+      <button
+        class="lightbox-button lightbox-next"
+        type="button"
+        aria-label="Next photo"
+        data-lightbox-next
+      >
+        <ArrowRight size={24} aria-hidden="true" />
+      </button>
+    </dialog>
     <a class="to-top" href="#top" aria-label="Back to top" data-to-top>
       <ArrowUp size={22} aria-hidden="true" />
     </a>
@@ -781,6 +974,7 @@ const businessData = {
     <script>
       import '../scripts/smooth-scroll';
       import '../scripts/review-carousel';
+      import '../scripts/lightbox';
       import '../scripts/back-to-top';
       import '../scripts/footer-colour';
       import '../scripts/menu';

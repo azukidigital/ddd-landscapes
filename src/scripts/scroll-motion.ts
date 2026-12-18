@@ -1,7 +1,6 @@
 import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { wormPose } from '../lib/worm';
 import { animateHedgehog } from './hedgehog';
 import { onPoke } from './poke';
 import { animateBarrow } from './wheelbarrow';
@@ -160,70 +159,28 @@ function animateBird(bird: SVGGElement) {
     .to(owl.querySelector('.owl-eyes'), blink, '+=0.2')
     .to(owl, { y: 0, duration: 0.45, ease: 'power2.in' }, '+=0.4');
 
-  const stopPoke = onPoke(bird, () => {
+  // A tap shows the sleeping bird's Zs for a while (a mouse shows them
+  // while hovering, in CSS)
+  let wake = 0;
+  const stopPoke = onPoke(bird, (how) => {
     const night = document.documentElement.dataset.theme === 'night';
     const animation = night ? peek : look;
     if (!animation.isActive()) animation.restart();
+    if (night && how === 'tap') {
+      bird.classList.add('is-poked');
+      clearTimeout(wake);
+      wake = window.setTimeout(() => bird.classList.remove('is-poked'), 4200);
+    }
   });
   return () => {
     stopPoke();
+    clearTimeout(wake);
+    bird.classList.remove('is-poked');
     look.revert();
     peek.revert();
   };
 }
 
-function animateWorm(worm: SVGSVGElement) {
-  const outline = worm.querySelectorAll('.worm-body');
-  const details = Array.from(
-    worm.querySelectorAll<SVGElement>('[data-worm-point]'),
-    (element) => ({
-      element,
-      index: Number(element.dataset.wormPoint),
-    }),
-  );
-  const motion = { progress: 0 };
-  const hover = { progress: 0 };
-
-  function render() {
-    const pose = wormPose(motion.progress + hover.progress);
-    outline.forEach((path) => path.setAttribute('d', pose.outline));
-    details.forEach(({ element, index }) => {
-      element.setAttribute(
-        'transform',
-        `translate(${pose.points[index].join(' ')})`,
-      );
-    });
-  }
-
-  const timeline = gsap.timeline({
-    scrollTrigger: { trigger: worm, start: 'top 97%', end: 'top 20%', scrub },
-    defaults: { ease: 'none', duration: 1 },
-  });
-  timeline
-    .to(motion, { progress: 2, onUpdate: render }, 0)
-    .to(worm.querySelector('.worm-crawl'), { x: 10 }, 0);
-
-  const crawl = gsap.to(hover, {
-    progress: 1,
-    paused: true,
-    repeat: -1,
-    duration: 2.6,
-    ease: 'none',
-    onUpdate: render,
-  });
-  // a tap: one wriggle
-  const stopHover = playWhileHovered(worm, crawl, crawl.duration());
-  return () => {
-    stopHover();
-    motion.progress = 0;
-    hover.progress = 0;
-    render();
-  };
-}
-
-// The bee flies along its dotted path, which fills in behind it. Scrolling
-// carries it from the start of the path to its resting place at the end;
-// hovering or tapping sends it back to the start to fly the path again.
 function animateBee(bee: SVGSVGElement) {
   const body = bee.querySelector<SVGGElement>('.bee-body')!;
   const wings = bee.querySelectorAll('.bee-wing');
@@ -304,10 +261,6 @@ const media = gsap.matchMedia();
 media.add('(prefers-reduced-motion: no-preference)', () => {
   const hero = document.querySelector<HTMLElement>('.hero')!;
   const resetHero = animateHero(hero);
-  const resetWorms = Array.from(
-    document.querySelectorAll<SVGSVGElement>('.worm'),
-    animateWorm,
-  );
   const resetBees = Array.from(
     document.querySelectorAll<SVGSVGElement>('.bee'),
     animateBee,
@@ -335,17 +288,19 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
     });
   });
 
-  gsap.from('.boot-print', {
-    opacity: 0,
-    duration: 0.24,
-    stagger: 0.12,
-    ease: 'power1.out',
-    scrollTrigger: {
-      trigger: '.intro',
-      start: 'top 94%',
-      end: 'top 28%',
-      scrub,
-    },
+  // The boot prints appear one by one as the page scrolls down to each, as
+  // if being walked in
+  document.querySelectorAll('.boot-print').forEach((print) => {
+    gsap.from(print, {
+      opacity: 0,
+      ease: 'power1.out',
+      scrollTrigger: {
+        trigger: print,
+        start: 'top 88%',
+        end: 'top 70%',
+        scrub,
+      },
+    });
   });
 
   gsap.fromTo(
@@ -382,7 +337,6 @@ media.add('(prefers-reduced-motion: no-preference)', () => {
 
   return () => {
     resetHero();
-    resetWorms.forEach((reset) => reset());
     resetBees.forEach((reset) => reset());
   };
 });

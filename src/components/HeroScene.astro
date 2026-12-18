@@ -2,8 +2,8 @@
 // The hero illustration, drawn behind the hero text. Hills run the full
 // width and bleed off both sides; only their tops are outlined. The front
 // hill is moss, so it runs straight into the moss section below. The
-// garden sits on the right, clear of the text, and the fence runs off the
-// right-hand edge.
+// garden sits on the right, clear of the text, and the fence ends behind
+// the last bush.
 
 type Point = [number, number];
 type Circle = [number, number, number];
@@ -63,26 +63,57 @@ const top = (hill: Point[], x: number) => {
   }
   return hill[hill.length - 1][1];
 };
-// The scene is drawn 1440 wide and pinned to the right of the hero at a
-// size set by the hero's height, so it never grows with the screen's width.
-// To the left the hills carry on as gentle rolling waves, as far as any
-// screen could need.
+// The scene is drawn 1440 wide at a size set by the hero's height, so it
+// never grows with the screen's width; on very wide screens it stops
+// following the right edge (see .hero-art). Either side, the hills carry on
+// as gentle rolling waves, as far as any screen could need.
 const FAR_LEFT = -4000;
-const waves = (hill: Point[], height: number) => {
+const FAR_RIGHT = 1440 - FAR_LEFT;
+const WAVE = 400;
+// One wave from x to end, at ground level y, rising by height
+const wave = (x: number, end: number, y: number, height: number): Point[] => [
+  [x, y],
+  [x + 130, y - height],
+  [end - 130, y - height],
+  [end, y],
+];
+const leftWaves = (hill: Point[], height: number) => {
   const [x0, y0] = hill[0];
   let d = `M${FAR_LEFT} ${y0}`;
-  for (let x = FAR_LEFT; x < x0; x += 400) {
-    const end = Math.min(x + 400, x0);
-    d += `C${x + 130} ${y0 - height} ${end - 130} ${y0 - height} ${end} ${y0}`;
+  for (let x = FAR_LEFT; x < x0; x += WAVE) {
+    d += `C${wave(x, Math.min(x + WAVE, x0), y0, height)
+      .slice(1)
+      .join(' ')}`;
+  }
+  return d;
+};
+// The first wave on the right leaves in the direction the hill was going,
+// so the join is smooth.
+const firstRightWave = (hill: Point[], height: number) => {
+  const [px, py] = hill[hill.length - 2];
+  const [x0, y0] = hill[hill.length - 1];
+  const k = 130 / Math.hypot(x0 - px, y0 - py);
+  const w = wave(x0, x0 + WAVE, y0, height);
+  w[1] = [x0 + (x0 - px) * k, y0 + (y0 - py) * k];
+  return w;
+};
+const rightWaves = (hill: Point[], height: number) => {
+  const x0 = hill[hill.length - 1][0];
+  let d = `C${firstRightWave(hill, height).slice(1).join(' ')}`;
+  for (let x = x0 + WAVE; x < FAR_RIGHT; x += WAVE) {
+    d += `C${wave(x, x + WAVE, hill[hill.length - 1][1], height)
+      .slice(1)
+      .join(' ')}`;
   }
   return d;
 };
 const HEIGHTS = new Map<Point[], number>();
 const edge = (hill: Point[]) =>
-  waves(hill, HEIGHTS.get(hill) ?? 20) +
+  leftWaves(hill, HEIGHTS.get(hill) ?? 20) +
   curves(hill)
     .map((c) => `C${c.slice(1).join(' ')}`)
-    .join('');
+    .join('') +
+  rightWaves(hill, HEIGHTS.get(hill) ?? 20);
 const fill = (hill: Point[]) => `${edge(hill)}V720H${FAR_LEFT}Z`;
 HEIGHTS.set(back, 40);
 HEIGHTS.set(middle, 24);
@@ -127,15 +158,27 @@ const frontBushes = [
   bush(middle, 1420, 50),
 ];
 
-// The fence: short pickets that follow the hill and run off the right edge.
+// The fence: short pickets that follow the hill, ending behind the last
+// bush, so it finishes neatly where wide screens show past the drawing.
 const FENCE_FROM = 920;
+const FENCE_TO = 1430;
 const pickets = Array.from({ length: 20 }, (_, i) => FENCE_FROM + i * 28)
-  .filter((x) => x < 1460)
+  .filter((x) => x < FENCE_TO)
   .map((x) => ({ x, ground: top(middle, x + 8) }));
+const last = pickets[pickets.length - 1];
 const rail = (lift: number) =>
   `M${FENCE_FROM - 10} ${top(middle, FENCE_FROM) - lift}` +
   pickets.map(({ x, ground }) => `L${x + 8} ${ground - lift}`).join('') +
-  `L1460 ${top(middle, 1460) - lift}`;
+  `L${last.x + 18} ${top(middle, last.x + 18) - lift}`;
+
+// The signpost: a post just right of the tree, with arms pointing right,
+// clear of the canopy, above the flowers. Each arm sits a touch askew.
+const SIGNPOST = { x: 992, top: 414, end: 1150 };
+const signArms = [
+  { y: 428, tilt: -2, label: 'Garden care' },
+  { y: 464, tilt: 1.5, label: 'Fencing' },
+  { y: 500, tilt: -1, label: 'Patios & lawns' },
+];
 
 // Grass tufts: three blades each.
 const tuft = (x: number, y: number) =>
@@ -255,21 +298,23 @@ const HOME = BARROW.x + BARROW.wheelX;
 const sink = BARROW.y + BARROW.wheelY + BARROW.wheelR - top(front, HOME);
 const GROUND_STEP = 16;
 const groundTop = (x: number) => {
-  const [start, height] = front[0];
-  if (x >= start) return top(front, x);
-
-  const left = FAR_LEFT + Math.floor((x - FAR_LEFT) / 400) * 400;
-  const right = Math.min(left + 400, start);
+  const [start, startY] = front[0];
+  const [end, endY] = front[front.length - 1];
   const waveHeight = HEIGHTS.get(front)!;
-  return top(
-    [
-      [left, height],
-      [left + 130, height - waveHeight],
-      [right - 130, height - waveHeight],
-      [right, height],
-    ],
-    x,
-  );
+  if (x < start) {
+    const left = FAR_LEFT + Math.floor((x - FAR_LEFT) / WAVE) * WAVE;
+    return top(wave(left, Math.min(left + WAVE, start), startY, waveHeight), x);
+  }
+  if (x > end) {
+    const left = end + Math.floor((x - end) / WAVE) * WAVE;
+    return top(
+      left === end
+        ? firstRightWave(front, waveHeight)
+        : wave(left, left + WAVE, endY, waveHeight),
+      x,
+    );
+  }
+  return top(front, x);
 };
 const ground = Array.from(
   { length: (1600 - FAR_LEFT) / GROUND_STEP + 1 },
@@ -317,7 +362,7 @@ const barrowData = JSON.stringify({
   viewBox="0 0 1440 720"
   aria-hidden="true"
   stroke="var(--walnut)"
-  stroke-width="4"
+  stroke-width="3"
   stroke-linejoin="round"
   stroke-linecap="round"
 >
@@ -338,7 +383,7 @@ const barrowData = JSON.stringify({
       d="M0-11Q1.5-1.5 11 0Q1.5 1.5 0 11Q-1.5 1.5-11 0Q-1.5-1.5 0-11Z"
     ></path>
     <path id="hero-z" d="M-4-4h8l-8 8h8"></path>
-    <g id="hero-butterfly-wings" stroke-width="3">
+    <g id="hero-butterfly-wings" stroke-width="2.25">
       <ellipse cx="-13" cy="-9" rx="14" ry="10" fill="var(--terracotta)" />
       <ellipse cx="13" cy="-9" rx="14" ry="10" fill="var(--terracotta)" />
       <ellipse cx="-9" cy="8" rx="9" ry="7" fill="var(--lime)" />
@@ -381,7 +426,7 @@ const barrowData = JSON.stringify({
     </g>
     {clouds.map((puffs) => (
       <g class="hero-cloud">
-        <g stroke-width="8">
+        <g stroke-width="6">
           {puffs.map(([cx, cy, r]) => (
             <circle cx={cx} cy={cy} r={r} />
           ))}
@@ -393,7 +438,7 @@ const barrowData = JSON.stringify({
         </g>
       </g>
     ))}
-    <g fill="none" stroke="var(--sparkle)" stroke-width="4">
+    <g fill="none" stroke="var(--sparkle)" stroke-width="3">
       {sparkles.map(([x, y, nearClouds]) => (
         <path
           class={nearClouds ? 'hero-cloud' : undefined}
@@ -439,7 +484,7 @@ const barrowData = JSON.stringify({
   <path d={edge(back)} fill="none"></path>
   {backBushes.map((puffs) => (
     <g>
-      <g stroke-width="8">
+      <g stroke-width="6">
         {puffs.map(([cx, cy, r]) => (
           <circle cx={cx} cy={cy} r={r} />
         ))}
@@ -454,7 +499,7 @@ const barrowData = JSON.stringify({
 
   <!-- an owl, at night, hidden behind the canopy: it peeks out over the
        top when the sleeping bird is hovered (scroll-motion.ts) -->
-  <g class="night-only" transform="translate(902 452)" stroke-width="3">
+  <g class="night-only" transform="translate(902 452)" stroke-width="2.25">
     <g class="owl">
       <path
         d="M-15 20C-17 4-16-8-13-12L-15-23-6-15Q0-17 6-15L15-23 13-12C16-8 17 4 15 20Z"
@@ -463,7 +508,7 @@ const barrowData = JSON.stringify({
       <path
         d="M-5 8q2 2.5 4 0M1 8q2 2.5 4 0M-2 13q2 2.5 4 0"
         fill="none"
-        stroke-width="2"
+        stroke-width="1.5"
       ></path>
       <g class="owl-eyes">
         <circle cx="-6" cy="-6" r="6" fill="var(--paper)"></circle>
@@ -486,7 +531,7 @@ const barrowData = JSON.stringify({
       <path
         d="M-2.5 0l2.5 5 2.5-5Z"
         fill="var(--terracotta)"
-        stroke-width="2"
+        stroke-width="1.5"
       ></path>
     </g>
   </g>
@@ -496,7 +541,7 @@ const barrowData = JSON.stringify({
     d="M868 626C872 590 873 560 872 532L850 500 860 494 880 518 900 492 910 499 888 532C887 562 889 592 893 626Z"
     fill="var(--walnut)"
   ></path>
-  <g stroke-width="8">
+  <g stroke-width="6">
     {tree.map(([cx, cy, r]) => (
       <circle cx={cx} cy={cy} r={r} />
     ))}
@@ -508,7 +553,7 @@ const barrowData = JSON.stringify({
   </g>
   <!-- a nest in the tree with a bird in it, its right-hand side tucked
        behind a clump of leaves edged like the other leaf marks -->
-  <g class="bird" transform="translate(852 476)" stroke-width="3">
+  <g class="bird" transform="translate(852 476)" stroke-width="2.25">
     <!-- a bigger hover area than the bird itself -->
     <circle cx="-9" cy="-8" r="24" fill="transparent" stroke="none"></circle>
     <!-- the head turns about the centre of its circle (scroll-motion.ts);
@@ -529,12 +574,12 @@ const barrowData = JSON.stringify({
           class="night-only"
           d="M-16.5-15.5q3.5 3 7 0"
           fill="none"
-          stroke-width="2"
+          stroke-width="1.5"
         ></path>
       </g>
     </g>
     <!-- Zs drifting up from the sleeping bird -->
-    <g class="night-only" fill="none" stroke="var(--paper)" stroke-width="2.5">
+    <g class="night-only" fill="none" stroke="var(--paper)" stroke-width="1.88">
       {[0, 1, 2].map((i) => (
         <g transform={`translate(${-14 - i * 8} ${-30 - i * 11})`}>
           <g class="bird-z" style={`animation-delay: -${i * 1.4}s`}>
@@ -547,7 +592,7 @@ const barrowData = JSON.stringify({
     <path
       d="M-20 4L-8 0M-14 10L4 4M-2 14L14 6M8 12L20 4M-18 0L-4 8M0 0L14 10"
       fill="none"
-      stroke-width="2"
+      stroke-width="1.5"
     ></path>
   </g>
   <path
@@ -555,27 +600,57 @@ const barrowData = JSON.stringify({
     fill="var(--olive)"
     stroke="none"
   ></path>
-  <path d="M864 462q-10 9 0 18q-10 9 0 18" fill="none" stroke-width="3"></path>
+  <path
+    d="M864 462q-10 9 0 18q-10 9 0 18"
+    fill="none"
+    stroke-width="2.25"
+  ></path>
   <path
     d="M876 440q12-12 24 0M894 486q10-10 20 0"
     fill="none"
-    stroke-width="3"
+    stroke-width="2.25"
   ></path>
 
   <!-- fence, following the hill and running off the right edge -->
-  <g fill="var(--paper)" stroke-width="3">
+  <g fill="var(--paper)" stroke-width="2.25">
     {pickets.map(({ x, ground }) => (
       <path
         d={`M${x} ${ground + 20}V${ground - 58}l8-10 8 10V${ground + 20}Z`}
       />
     ))}
   </g>
-  <path d={`${rail(44)}${rail(18)}`} fill="none" stroke-width="5"></path>
+  <path d={`${rail(44)}${rail(18)}`} fill="none" stroke-width="3.75"></path>
+
+  <!-- a fingerpost in front of the fence, naming what we do; the bush in
+       front of it hides its foot -->
+  <g stroke-width="2.25">
+    <path
+      d={`M${SIGNPOST.x - 6} 600V${SIGNPOST.top + 6}l6-8 6 8V600Z`}
+      fill="var(--walnut)"
+    ></path>
+    {signArms.map(({ y, tilt, label }) => (
+      <g transform={`rotate(${tilt} ${SIGNPOST.x} ${y + 14})`}>
+        <path
+          d={`M${SIGNPOST.x - 14} ${y}H${SIGNPOST.end}l16 14-16 14H${SIGNPOST.x - 14}Z`}
+          fill="var(--paper)"
+        ></path>
+        <text
+          class="signpost-label"
+          x={SIGNPOST.x + 6}
+          y={y + 20}
+          fill="var(--walnut)"
+          stroke="none"
+        >
+          {label}
+        </text>
+      </g>
+    ))}
+  </g>
 
   <!-- bushes in front of the fence -->
   {frontBushes.map((puffs) => (
     <g>
-      <g stroke-width="8">
+      <g stroke-width="6">
         {puffs.map(([cx, cy, r]) => (
           <circle cx={cx} cy={cy} r={r} />
         ))}
@@ -588,7 +663,7 @@ const barrowData = JSON.stringify({
       <path
         d={`M${puffs[1][0] - 10} ${puffs[1][1]}q10-10 20 0`}
         fill="none"
-        stroke-width="3"
+        stroke-width="2.25"
       />
     </g>
   ))}
@@ -596,9 +671,9 @@ const barrowData = JSON.stringify({
   <!-- middle hill, with grass and flowers -->
   <path d={fill(middle)} fill="var(--olive)" stroke="none"></path>
   <path d={edge(middle)} fill="none"></path>
-  <path d={middleTufts.join('')} fill="none" stroke-width="3"></path>
+  <path d={middleTufts.join('')} fill="none" stroke-width="2.25"></path>
   {flowers.map(({ x, ground, head, petals, colour }) => (
-    <g class="hero-flower" stroke-width="3">
+    <g class="hero-flower" stroke-width="2.25">
       <path
         d={`M${x} ${ground}V${head[1]}M${x} ${ground - 10}q10-2 12-12q-10 0-12 8`}
         fill="var(--olive)"
@@ -629,7 +704,7 @@ const barrowData = JSON.stringify({
       class={className}
       fill="none"
       stroke="var(--walnut)"
-      stroke-width="3"
+      stroke-width="2.25"
       stroke-dasharray="9 7"
       opacity="0.55"
       stroke-linecap="butt"
@@ -641,11 +716,11 @@ const barrowData = JSON.stringify({
     transform={`translate(${BARROW.x} ${BARROW.y})`}
   >
     <rect width="170" height="85" fill="transparent" stroke="none"></rect>
-    <path d="M22 66L150 20M150 20h18" fill="none" stroke-width="6"></path>
+    <path d="M22 66L150 20M150 20h18" fill="none" stroke-width="4.5"></path>
     <!-- leg: a strut down from under the tray, braced back to it, on a
          rubber foot level with the bottom of the wheel -->
-    <path d="M109 38L118 77" fill="none" stroke-width="5"></path>
-    <path d="M96 56L115 66" fill="none" stroke-width="3"></path>
+    <path d="M109 38L118 77" fill="none" stroke-width="3.75"></path>
+    <path d="M96 56L115 66" fill="none" stroke-width="2.25"></path>
     <rect
       x="109"
       y="76"
@@ -659,15 +734,15 @@ const barrowData = JSON.stringify({
       d="M6 6H124L106 48Q100 58 88 58H44Q32 58 26 50Z"
       fill="var(--terracotta)"
     ></path>
-    <path d="M30 18H100" fill="none" stroke-width="3"></path>
+    <path d="M30 18H100" fill="none" stroke-width="2.25"></path>
     <g class="barrow-wheel">
       <g transform={`translate(${BARROW.wheelX} ${BARROW.wheelY})`}>
         <circle
           r={BARROW.wheelR}
           fill="var(--walnut)"
-          stroke-width="2"
+          stroke-width="1.5"
         ></circle>
-        <circle r="10.6" fill="var(--lime)" stroke-width="2"></circle>
+        <circle r="10.6" fill="var(--lime)" stroke-width="1.5"></circle>
         {[0, 90, 180, 270].map((angle) => (
           <ellipse
             cy="-6.6"
@@ -678,7 +753,7 @@ const barrowData = JSON.stringify({
             stroke="none"
           />
         ))}
-        <circle r="3.4" fill="var(--terracotta)" stroke-width="1.6"></circle>
+        <circle r="3.4" fill="var(--terracotta)" stroke-width="1.2"></circle>
       </g>
     </g>
   </g>
@@ -689,14 +764,14 @@ const barrowData = JSON.stringify({
     d={frontTufts.join('')}
     fill="none"
     stroke="var(--olive-pale)"
-    stroke-width="3"
+    stroke-width="2.25"
   ></path>
   <!-- the hedgehog, at night, on the front hill (scroll-motion.ts moves it) -->
   <g
     class="hedgehog night-only"
     data-hedgehog={hedgehogData}
     transform={`translate(1120 ${(groundTop(1120) + 5).toFixed(2)}) scale(1.4)`}
-    stroke-width="3"
+    stroke-width="2.25"
   >
     <!-- a bigger hover area than the hedgehog itself -->
     <circle cy="-14" r="30" fill="transparent" stroke="none"></circle>
@@ -705,19 +780,19 @@ const barrowData = JSON.stringify({
         class="hedgehog-leg"
         d="M-7-3v6"
         fill="none"
-        stroke-width="4"
+        stroke-width="3"
       ></path>
       <path
         class="hedgehog-leg"
         d="M12-3v6"
         fill="none"
-        stroke-width="4"
+        stroke-width="3"
       ></path>
       <path d={hedgehogBack} fill="#7b5530"></path>
       <path
         d="M2-16l5-5M10-12l5-5M-4-10l4-5M6-6l5-5"
         fill="none"
-        stroke-width="2"
+        stroke-width="1.5"
       ></path>
       <!-- face: a pointed snout, nose and eye -->
       <path
@@ -744,7 +819,7 @@ const barrowData = JSON.stringify({
       <path
         d="M-6-20l4-4M3-14l4-4M-5-9l4-4"
         fill="none"
-        stroke-width="2"
+        stroke-width="1.5"
       ></path>
     </g>
   </g>
@@ -769,7 +844,7 @@ const barrowData = JSON.stringify({
       <g class="butterfly-flight">
         <circle r="46" fill="transparent" stroke="none"></circle>
         <g class="butterfly-hover-flight" pointer-events="none">
-          <g transform={`rotate(-18) scale(${scale})`} stroke-width="3">
+          <g transform={`rotate(-18) scale(${scale})`} stroke-width="2.25">
             <g class="butterfly-wings-scroll">
               <use class="butterfly-wings" href="#hero-butterfly-wings"></use>
             </g>

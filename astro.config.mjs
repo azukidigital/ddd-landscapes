@@ -3,9 +3,9 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: process.env.PUBLIC_SITE_URL || undefined,
+  site: process.env.PUBLIC_SITE_URL || 'https://dddlandscapes.co.uk',
   output: 'static',
   trailingSlash: 'always',
-  integrations: process.env.PUBLIC_SITE_URL ? [sitemap()] : [],
+  integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
 });
