@@ -653,17 +653,45 @@ h1 {
   align-items: center;
   gap: 80px;
 }
-.team-photo-placeholder {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
-  aspect-ratio: 4 / 3.4; /* the same shape as the Where we work photo */
-  border: 2px dashed var(--olive);
-  border-radius: var(--radius-l);
+/* An Instax Square print: 72 x 86mm, a 62mm square photo with narrow borders
+   on the sides and top and a deep strip below, written on like a real one.
+   As tall as
+   the Where we work photo (4 / 3.4 of the column), so 71% of the column wide.
+   Padding in % is of the card's width, as the print's borders are. The photo
+   is a soft selfie, and looks sharper kept this small. */
+.team-photo {
+  container-type: inline-size;
+  justify-self: center;
+  width: calc(100% * 3.4 / 4 * 72 / 86);
+}
+.team-frame {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  aspect-ratio: 72 / 86;
+  padding: calc(100% * 5 / 72) calc(100% * 5 / 72) 0;
+  border: var(--line);
+  border-radius: var(--radius-s);
   background: var(--card);
-  color: var(--muted);
+  box-shadow: var(--card-shadow);
+}
+.team-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border: var(--line);
+  border-radius: 4px;
+}
+.team-frame figcaption {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 6cqi, 24px);
+  font-style: italic;
   font-weight: 700;
+  color: var(--terracotta);
 }
 .intro-copy {
   max-width: 500px;

@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   ArrowUp,
-  Camera,
   Check,
   Flower2,
   Mail,
@@ -34,6 +33,7 @@ import afterLawnByFence from '../assets/work/after-lawn-by-fence.jpg';
 import beforeLawnAndGabion from '../assets/work/before-lawn-and-gabion.jpg';
 import beforeLawnByFence from '../assets/work/before-lawn-by-fence.jpg';
 import curvedSteps from '../assets/work/curved-steps.jpg';
+import daveAndMichela from '../assets/work/dave-michela.jpg';
 import decking from '../assets/work/decking.jpg';
 import deckingThroughDoors from '../assets/work/decking-through-doors.jpg';
 import fence from '../assets/work/fence.jpg';
@@ -217,30 +217,20 @@ const enquiryEmail =
 const contactPhone = '07955360967';
 const contactPhoneDisplay = '07955 360967';
 const contactPhoneInternational = `+44${contactPhone.slice(1)}`;
-// The same pretyped message for email and WhatsApp: a friendly hello, the
-// details we need to quote, each left for the customer to fill in, and thanks
-const enquiryGreeting =
-  'Hi Michela and Dave! I’d love a free quote for some work in my garden.';
-const enquiryFields = [
-  'My name:',
-  'Where I am (town or postcode):',
-  'What I’d like help with:',
-  'A good time to call me:',
+// The same short pretyped message for email and WhatsApp, with the details
+// we need to quote left for the customer to fill in
+const enquiryLines = [
+  'Hi Dave and Michela, I’d love a free quote for my garden.',
+  '',
+  'Name:',
+  'Postcode:',
+  'What needs doing:',
+  '',
+  'Thanks!',
 ];
-const enquirySignOff = 'Thanks so much!';
-const enquirySubject = 'A free quote for my garden';
-// Email leaves a blank line under each field to write in; WhatsApp keeps it
-// compact, as a chat message
-const enquiryBody = [enquiryGreeting, ...enquiryFields, enquirySignOff].join(
-  '\r\n\r\n',
-);
-const whatsappText = [
-  enquiryGreeting,
-  '',
-  ...enquiryFields,
-  '',
-  enquirySignOff,
-].join('\n');
+const enquirySubject = 'Free quote';
+const enquiryBody = enquiryLines.join('\r\n');
+const whatsappText = enquiryLines.join('\n');
 const whatsappLink = `https://wa.me/${contactPhoneInternational.slice(1)}?text=${encodeURIComponent(whatsappText)}`;
 // The Tally form's id (tally.so/r/<id>). Without it, the enquiry button opens email.
 const tallyFormId = import.meta.env.PUBLIC_TALLY_FORM_ID?.trim();
@@ -581,10 +571,16 @@ const businessData = {
               </div>
               <div class="team-photo">
                 <Snail />
-                <div class="team-photo-placeholder">
-                  <Camera size={28} aria-hidden="true" />
-                  <span>Team photo coming soon</span>
-                </div>
+                <figure class="team-frame">
+                  <Image
+                    class="team-image"
+                    src={daveAndMichela}
+                    alt="Dave and Michela smiling together in a selfie"
+                    widths={[400, 640]}
+                    sizes="(max-width: 900px) 60vw, 360px"
+                  />
+                  <figcaption>Est. 2019, Burwell</figcaption>
+                </figure>
               </div>
             </div>
           </section>
