@@ -186,10 +186,12 @@ a:focus-visible {
   flex-shrink: 0;
   translate: 0 -1px;
 }
+/* A set height, so the buttons stay the same size when they're just icons */
 .header-actions {
   display: flex;
   align-items: stretch;
   gap: 12px;
+  height: 46px;
 }
 /* Day/night switch and menu button: squares the height of the quote
    button. The switch shows the moon by day and the sun at night. */
@@ -384,12 +386,18 @@ a:focus-visible {
 /* Phones: the quote button is just its mail icon, its label kept for
    screen readers, so it fits beside the call button */
 @media (max-width: 480px) {
-  .header-quote {
+  /* .header: outranks the smaller-screen padding set further down */
+  .header .header-quote {
+    position: relative;
     justify-content: center;
     width: 40px;
     padding: 0;
   }
-  .quote-short {
+  .header .quote-long {
+    display: none;
+  }
+  .header .quote-short {
+    display: inline;
     position: absolute;
     width: 1px;
     height: 1px;
@@ -416,6 +424,10 @@ a:focus-visible {
   .menu-toggle,
   .header-call {
     width: 40px;
+  }
+  /* Phones: squares, like the icon-only buttons */
+  .header-actions {
+    height: 40px;
   }
 }
 
@@ -1320,12 +1332,12 @@ h1 {
   min-height: 900px;
   border: 0;
 }
-/* Call and email: big buttons that show the number and address too, so
-   they can be read or copied as well as tapped */
+/* Call, WhatsApp and email: one-line buttons, the number on the call one
+   so it can be read as well as tapped */
 .contact-buttons {
   display: grid;
-  gap: 16px;
-  max-width: 460px;
+  gap: 14px;
+  max-width: 400px;
   margin-top: 30px;
 }
 .contact-or + .contact-buttons {
@@ -1333,31 +1345,23 @@ h1 {
 }
 .contact-button {
   justify-content: flex-start;
-  gap: 16px;
-  min-height: 76px;
-  padding: 12px 22px;
-  text-align: left;
+  font-size: 17px;
 }
-.contact-button > span {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-.contact-button-label {
-  font-size: 14px;
-  font-weight: 600;
-}
-.contact-button-value {
-  font-size: 19px;
-  font-weight: 700;
-  overflow-wrap: anywhere; /* a long address wraps rather than overflowing */
-}
-.contact-button-email {
+.contact-button-plain {
   background: var(--card);
   color: var(--ink);
 }
 .contact-details {
   font-size: 16px;
+}
+.contact-details a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere; /* a long address wraps rather than overflowing */
+}
+.contact-details a:hover {
+  color: var(--terracotta);
 }
 .contact p {
   max-width: 510px;

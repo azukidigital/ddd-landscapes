@@ -28,6 +28,7 @@ import HeroScene from '../components/HeroScene.astro';
 import LeafMark from '../components/LeafMark.astro';
 import LogoMark from '../components/LogoMark.astro';
 import Snail from '../components/Snail.astro';
+import WhatsAppLogo from '../components/WhatsAppLogo.astro';
 import { Image, getImage } from 'astro:assets';
 import afterLawnByFence from '../assets/work/after-lawn-by-fence.jpg';
 import beforeLawnAndGabion from '../assets/work/before-lawn-and-gabion.jpg';
@@ -216,13 +217,31 @@ const enquiryEmail =
 const contactPhone = '07955360967';
 const contactPhoneDisplay = '07955 360967';
 const contactPhoneInternational = `+44${contactPhone.slice(1)}`;
-const enquirySubject = 'Garden enquiry for DDD Landscapes';
-const enquiryBody = [
-  'Town or postcode:',
-  'Type of work:',
-  'A little about the job:',
-  'Your name:',
-].join('\r\n\r\n');
+// The same pretyped message for email and WhatsApp: a friendly hello, the
+// details we need to quote, each left for the customer to fill in, and thanks
+const enquiryGreeting =
+  'Hi Michela and Dave! I’d love a free quote for some work in my garden.';
+const enquiryFields = [
+  'My name:',
+  'Where I am (town or postcode):',
+  'What I’d like help with:',
+  'A good time to call me:',
+];
+const enquirySignOff = 'Thanks so much!';
+const enquirySubject = 'A free quote for my garden';
+// Email leaves a blank line under each field to write in; WhatsApp keeps it
+// compact, as a chat message
+const enquiryBody = [enquiryGreeting, ...enquiryFields, enquirySignOff].join(
+  '\r\n\r\n',
+);
+const whatsappText = [
+  enquiryGreeting,
+  '',
+  ...enquiryFields,
+  '',
+  enquirySignOff,
+].join('\n');
+const whatsappLink = `https://wa.me/${contactPhoneInternational.slice(1)}?text=${encodeURIComponent(whatsappText)}`;
 // The Tally form's id (tally.so/r/<id>). Without it, the enquiry button opens email.
 const tallyFormId = import.meta.env.PUBLIC_TALLY_FORM_ID?.trim();
 const tallyEmbed =
@@ -450,9 +469,9 @@ const businessData = {
               <div class="hero-content">
                 <p class="hero-tagline">Good gardens. Good people.</p>
                 <h1>
-                  Cambridge Gardens
+                  Gardening & Landscaping
                   <br />
-                  and Landscapes
+                  in Cambridge
                 </h1>
                 <p>
                   Family-run garden care, fencing and patios, from one‑off
@@ -850,14 +869,14 @@ const businessData = {
                   </p>
                 ) : (
                   <p>
-                    Call or email us for a free quote. Tell us your town or
-                    postcode and a little about the work you’d like done.
-                    Michela will get back to you and can arrange a visit from
-                    Dave.
+                    Call, WhatsApp or email us for a free quote. Tell us your
+                    town or postcode and a little about the work you’d like
+                    done. Michela will get back to you and can arrange a visit
+                    from Dave.
                   </p>
                 )}
                 {tallyEmbed && (
-                  <p class="contact-or">Or call or email us directly:</p>
+                  <p class="contact-or">Or get in touch directly:</p>
                 )}
                 <div class="contact-buttons">
                   <a
@@ -865,26 +884,28 @@ const businessData = {
                     href={`tel:${contactPhoneInternational}`}
                   >
                     <Phone size={22} aria-hidden="true" />
-                    <span>
-                      <span class="contact-button-label">Call us</span>
-                      <span class="contact-button-value">
-                        {contactPhoneDisplay}
-                      </span>
-                    </span>
+                    Call {contactPhoneDisplay}
                   </a>
                   <a
-                    class="button contact-button contact-button-email"
+                    class="button contact-button contact-button-plain"
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <WhatsAppLogo size={22} />
+                    Message us on WhatsApp
+                  </a>
+                  <a
+                    class="button contact-button contact-button-plain"
                     href={enquiryLink}
                   >
                     <Mail size={22} aria-hidden="true" />
-                    <span>
-                      <span class="contact-button-label">Email us</span>
-                      <span class="contact-button-value">{enquiryEmail}</span>
-                    </span>
+                    Email us
                   </a>
                 </div>
                 <p class="contact-details">
-                  Photos of your garden are welcome by email.
+                  Our email is <a href={enquiryLink}>{enquiryEmail}</a>. Photos
+                  of your garden are welcome by WhatsApp or email.
                 </p>
               </div>
               {tallyEmbed ? (
